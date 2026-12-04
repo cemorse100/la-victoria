@@ -284,6 +284,11 @@
     transition-duration:var(--reveal-span);
   }
 
+  /* The street address links to Google Maps and keeps the text's look */
+  .map-link{ color:inherit; text-decoration:none; }
+  .map-link:hover{ text-decoration:underline; text-underline-offset:.15em; }
+  .map-link:focus-visible{ outline:2px solid currentColor; outline-offset:3px; }
+
   .info{
     width:100%;
     max-width:calc(1093.42 * var(--u));
@@ -307,6 +312,39 @@
     flex-direction:column;
     gap:.3em;
   }
+  /* EN / ES switch. Figma 2146:92: 24px Montserrat Medium, centred on the
+     page, its top 65.7 (at the 1440 reference) below the address block's
+     centre, less 12px so it clears the egg strip at wide sizes. Out of flow, so adding it moves nothing else. The chosen
+     language is underlined. */
+  .site-lang{
+    position:absolute;
+    left:50%;
+    top:calc(50% + 65.7 * var(--u) - 12px);
+    transform:translateX(-50%);
+    display:flex;
+    align-items:baseline;
+    white-space:nowrap;
+    line-height:normal;
+  }
+  .site-lang__btn{
+    appearance:none;
+    background:none;
+    border:0;
+    padding:0;
+    margin:0;
+    font:inherit;
+    letter-spacing:inherit;
+    color:inherit;
+    cursor:pointer;
+    text-decoration:none;
+  }
+  .site-lang__btn[aria-pressed="true"]{
+    text-decoration:underline;
+    text-decoration-thickness:max(1px, calc(2 * var(--u)));
+    text-underline-offset:.15em;
+  }
+  .site-lang__btn:focus-visible{ outline:2px solid currentColor; outline-offset:4px; }
+
   .info .comer{ justify-self:start; }
   .info .contacto{ justify-self:end; }
 
@@ -320,7 +358,7 @@
        vertical figure really matters once the label is set. */
     padding:calc(16 * var(--u)) calc(32 * var(--u));
     font:inherit;
-    font-style:italic;
+    font-style:normal;
     color:var(--red);
     cursor:pointer;
     letter-spacing:-0.02em;
@@ -997,7 +1035,7 @@
   }
   body.menu-open .mlink,
   body.menu-open .lang{ transform:translateX(-50%); }
-  .lang.is-active{
+  .lang[aria-pressed="true"]{
     text-decoration:underline;
     text-decoration-thickness:from-font;
     text-underline-position:from-font;
@@ -1085,12 +1123,19 @@
 
       <!-- Address + buttons: flanking row -->
       <div class="info">
-        <button class="menu-link comer" data-menu="comer">LA CARTA</button>
+        <button class="menu-link comer" data-menu="comer" data-i18n="carta">LA CARTA</button>
         <div class="addr">
           <span>MIERCOLES&nbsp;-&nbsp;DOMINGO&nbsp;9-17h</span>
-          <span>C/&nbsp;DELS&nbsp;METGES,&nbsp;12&nbsp;(EL&nbsp;BORN)</span>
+          <span><a class="map-link" href="https://maps.app.goo.gl/kpdXXchTcgh9HaXq9" target="_blank" rel="noopener">C/&nbsp;DELS&nbsp;METGES,&nbsp;12&nbsp;(EL&nbsp;BORN)</a></span>
         </div>
-        <button type="button" class="menu-link contacto" id="contactoLink" aria-haspopup="dialog">CONTACTO</button>
+        <button type="button" class="menu-link contacto" id="contactoLink" aria-haspopup="dialog" data-i18n="contacto">CONTACTO</button>
+
+        <!-- EN / ES switch (Figma 2146:92): centred under the address block -->
+        <div class="site-lang" role="group" aria-label="Idioma" data-i18n-aria="langLabel">
+          <button type="button" class="site-lang__btn" data-lang="es" aria-pressed="true" lang="es">ES</button>
+          <span class="site-lang__sep" aria-hidden="true">&nbsp;/&nbsp;</span>
+          <button type="button" class="site-lang__btn" data-lang="en" aria-pressed="false" lang="en">EN</button>
+        </div>
       </div>
 
     </div><!-- /.stack -->
@@ -1104,7 +1149,7 @@
 
   <!-- Menu overlay -->
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <button class="overlay__close" id="closeBtn" aria-label="Cerrar menú">&times;</button>
+    <button class="overlay__close" id="closeBtn" aria-label="Cerrar menú" data-i18n-aria="closeMenu">&times;</button>
     <div class="menu-card" id="menuCard">
       <div class="menu-scrollbar" id="menuScrollbar" aria-hidden="true">
         <span class="menu-scrollbar__thumb" id="menuThumb"></span>
@@ -1115,9 +1160,9 @@
 
   <!-- Contact window: same darkening backdrop as the menus, compact card -->
   <div class="overlay" id="contactOverlay" role="dialog" aria-modal="true"
-       aria-label="Contacto" aria-hidden="true">
+       aria-label="Contacto" data-i18n-aria="contactLabel" aria-hidden="true">
     <div class="contact-card">
-      <button class="contact-card__close" id="contactClose" aria-label="Cerrar contacto">&times;</button>
+      <button class="contact-card__close" id="contactClose" aria-label="Cerrar contacto" data-i18n-aria="closeContact">&times;</button>
       <div class="menu-card__wordmark"><img class="logo" data-src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
       <div class="contact-card__lines">
         <a class="contact-card__line" href="mailto:barcafelavictoria@gmail.com">barcafelavictoria@gmail.com</a>
@@ -1155,7 +1200,7 @@
 
       <div class="home-info">
         <p>MIERCOLES&nbsp;-&nbsp;DOMINGO&nbsp;9-17h</p>
-        <p>C/&nbsp;METGES,&nbsp;12&nbsp;(EL&nbsp;BORN)</p>
+        <p><a class="map-link" href="https://maps.app.goo.gl/kpdXXchTcgh9HaXq9" target="_blank" rel="noopener">C/&nbsp;METGES,&nbsp;12&nbsp;(EL&nbsp;BORN)</a></p>
       </div>
 
       <button type="button" class="menu-pill" aria-controls="menu" aria-expanded="false">MENU</button>
@@ -1169,14 +1214,14 @@
   </main>
 
   <!-- ============================ MENU ============================ -->
-  <nav class="screen screen--menu" id="menu" aria-hidden="true" aria-label="Menú">
+  <nav class="screen screen--menu" id="menu" aria-hidden="true" aria-label="Menú" data-i18n-aria="menuNav">
     <div class="art">
 
       <div class="decor decor--egg" aria-hidden="true">
         <img data-src="../la-victoria_assets/variations/egg.png" alt="">
       </div>
 
-      <button class="lockup menu-close" type="button" data-close aria-label="Cerrar menú">
+      <button class="lockup menu-close" type="button" data-close aria-label="Cerrar menú" data-i18n-aria="closeMenu">
         <span class="lockup__eyebrow">
           <span class="bar">BAR</span>
           <span class="cafe">CAFETERÍA</span>
@@ -1184,14 +1229,14 @@
         <span class="lockup__script"><img class="logo" data-src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></span>
       </button>
 
-      <a class="mlink m-carta"     href="#">LA CARTA</a>
-      <a class="mlink m-contact"   href="#">CONTACT</a>
+      <a class="mlink m-carta"     href="#" data-i18n="carta">LA CARTA</a>
+      <a class="mlink m-contact"   href="#" data-i18n="contacto">CONTACTO</a>
       <a class="mlink m-instagram" href="#">INSTAGRAM</a>
 
-      <button class="lang lang--bottom lang--en is-active" type="button">EN</button>
-      <button class="lang lang--bottom lang--es" type="button">ES</button>
+      <button class="lang lang--bottom lang--en" type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      <button class="lang lang--bottom lang--es" type="button" data-lang="es" aria-pressed="true" lang="es">ES</button>
 
-      <button class="menu-dismiss" type="button" data-close aria-label="Cerrar menú">
+      <button class="menu-dismiss" type="button" data-close aria-label="Cerrar menú" data-i18n-aria="closeMenu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
 
@@ -1345,6 +1390,64 @@ function onBreakpoint(){
 NARROW.addEventListener('change', onBreakpoint);
 
 /* ---------- Menu data ---------- */
+/* =====================================================================
+   Language (desktop + phone share one choice). Spanish is the markup's own text; English lives here.
+   [data-i18n] swaps textContent, [data-i18n-aria] swaps aria-label.
+   ===================================================================== */
+const I18N = {
+  es:{ carta:'LA CARTA', contacto:'CONTACTO',
+       langLabel:'Idioma', closeMenu:'Cerrar menú', menuNav:'Menú',
+       contactLabel:'Contacto', closeContact:'Cerrar contacto' },
+  en:{ carta:'THE MENU', contacto:'CONTACT',
+       langLabel:'Language', closeMenu:'Close menu', menuNav:'Menu',
+       contactLabel:'Contact', closeContact:'Close contact' }
+};
+/* Menu text, keyed by the Spanish line. Anything not listed (CROISSANT,
+   COOKIES, BIKINI, GILDAS, AMERICANO, …) is the same in both languages. */
+const MENU_EN = {
+  'LA CARTA':'THE MENU', 'DE BEBER':'DRINKS',
+  'PAIN AU CHOCOLAT O BRIOX DE CHOCOLATE':'PAIN AU CHOCOLAT OR CHOCOLATE BRIOCHE',
+  'SCONES CON MERMELADA Y NATA':'SCONES WITH JAM & CREAM',
+  'DATILES RELLENOS CON MANTEQUILLA DE MANÍ & BAÑADOS EN CHOCLATE':'DATES STUFFED WITH PEANUT BUTTER & DIPPED IN CHOCOLATE',
+  'BUDÍN DE LIMON & AMAPOLAS CON NATA & ACEITE DE OLIVA':'LEMON & POPPY SEED CAKE WITH CREAM & OLIVE OIL',
+  'PANCAKES DE ARANDANOS CON FRUTA, YOGURT & MIEL':'BLUEBERRY PANCAKES WITH FRUIT, YOGURT & HONEY',
+  'YOGURT, FRUTA DE ESTACIÓN & GRANOLA':'YOGURT, SEASONAL FRUIT & GRANOLA',
+  'BRIOCHE DE HUEVO Y PANCETA':'EGG & BACON BRIOCHE',
+  'EL CROISSANT DE LA VICTORIA CON HUEVOS, JAMON IBERICO & SALSA YOGURT':'LA VICTORIA CROISSANT WITH EGGS, IBERIAN HAM & YOGURT SAUCE',
+  'HUEVO REVUELTO, QUESO MANCHEGO, VERDURA DE ESTACIÓN & PAN':'SCRAMBLED EGGS, MANCHEGO CHEESE, SEASONAL VEGETABLES & BREAD',
+  'extra bacon 3,50€ / extra sardina 3,50€ / extra queso 2,50€ / extra avocado 2,50€':'extra bacon 3,50€ / extra sardine 3,50€ / extra cheese 2,50€ / extra avocado 2,50€',
+  'HUEVO PASADO POR AGUA CON JAMON, QUESO MANTEQUILLA & PAN DE MASA MADRE':'SOFT-BOILED EGG WITH HAM, BUTTER CHEESE & SOURDOUGH BREAD',
+  'QUICHE DEL DIA CON ENSALADA':'QUICHE OF THE DAY WITH SALAD',
+  'WRAP DE POLLO & COLESLAW':'CHICKEN WRAP & COLESLAW',
+  'ESCALOPOE DE POLLO CON HUEVO & ENSALADA VERDE':'CHICKEN ESCALOPE WITH EGG & GREEN SALAD',
+  'ENSALADA DE TOMATE CON AJO BLANCO':'TOMATO SALAD WITH AJO BLANCO',
+  'OLIVAS':'OLIVES',
+  'PATATAS CHIPS CON HUEVAS DE TRUCHA':'POTATO CHIPS WITH TROUT ROE',
+  'CAFÉ CON LECHE':'COFFEE WITH MILK', 'CAFÉ DE FILTRO':'FILTER COFFEE',
+  'AGUA':'WATER', 'SODA DE MANZANA':'APPLE SODA', 'ZUMO DE NARANJA':'ORANGE JUICE',
+  'CAÑITA':'SMALL BEER', 'COPA DE CERVEZA':'GLASS OF BEER', 'VINO ROSADO':'ROSÉ WINE',
+  'VERMUT':'VERMOUTH'
+};
+
+let lang = 'es';
+try{ if(localStorage.getItem('lv-lang') === 'en') lang = 'en'; }catch(e){}
+const tr = (key) => I18N[lang][key];
+const trMenu = (text) => (lang === 'en' && MENU_EN[text]) || text;
+let openMenuKey = null;           // which menu is showing, so a language change can re-render it
+
+function applyLang(next){
+  lang = next;
+  try{ localStorage.setItem('lv-lang', lang); }catch(e){}
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', tr(el.dataset.i18nAria)); });
+  document.querySelectorAll('.site-lang__btn, .lang[data-lang]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  });
+  if(openMenuKey) renderMenu(openMenuKey);   // keeps scroll position at the top, like opening it
+  if(isWide()) sizePills();                  // the two button labels changed width
+}
+
 const MENUS = {
   comer: {
     title: 'LA CARTA',
@@ -1437,12 +1540,13 @@ function renderMenu(key){
   let html = `
     <div class="menu-card__head"><span>BAR</span><span>CAFETERÍA</span></div>
     <div class="menu-card__wordmark"><img class="logo" src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
-    <div class="menu-card__title">${m.title}.</div>`;
+    <div class="menu-card__title">${trMenu(m.title)}.</div>`;
   for(const group of m.groups){
     html += '<ul class="menu-group">';
     for(const item of group){
       const [name, price, extra] = item;
-      const text = price ? `${name} ${price}` : name;
+      const label = trMenu(name);
+      const text = price ? `${label} ${price}` : label;
       html += `<li class="${extra ? 'extra' : ''}">${text}</li>`;
     }
     html += '</ul>';
@@ -1453,6 +1557,7 @@ function renderMenu(key){
 
 function openMenu(key){
   lastFocused = document.activeElement;
+  openMenuKey = key;
   renderMenu(key);
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden','false');
@@ -1463,6 +1568,7 @@ function openMenu(key){
 }
 
 function closeMenu(){
+  openMenuKey = null;
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden','true');
   document.body.style.overflow = '';
@@ -1680,6 +1786,12 @@ if(NARROW.matches){
 } else if(hash === 'contacto'){
   openContact();
 }
+
+/* ---------- Language switch: wire up + apply the saved choice ---------- */
+document.querySelectorAll('.site-lang__btn, .lang[data-lang]').forEach(b => {
+  b.addEventListener('click', () => { if(b.dataset.lang !== lang) applyLang(b.dataset.lang); });
+});
+applyLang(lang);
 </script>
 </body>
 </html>
