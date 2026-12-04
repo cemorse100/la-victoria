@@ -1095,10 +1095,10 @@
        never downloads them. -->
   <div class="photos" id="photos" aria-hidden="true">
     <!-- LA CARTA, listed in reveal order: leftmost first -->
-    <img class="photo photo--comer photo--9977"            data-src="../la-victoria_assets/hover-web/DSCF9977.jpg" alt="" decoding="async">
-    <img class="photo photo--comer photo--9914 photo--d1"  data-src="../la-victoria_assets/hover-web/DSCF9914.jpg" alt="" decoding="async">
-    <img class="photo photo--comer photo--9843 photo--d2"  data-src="../la-victoria_assets/hover-web/DSCF9843.jpg" alt="" decoding="async">
-    <img class="photo photo--comer photo--9767 photo--d3"  data-src="../la-victoria_assets/hover-web/DSCF9767.jpg" alt="" decoding="async">
+    <img class="photo photo--comer photo--9977"            data-src="la-victoria_assets/hover-web/DSCF9977.jpg" alt="" decoding="async">
+    <img class="photo photo--comer photo--9914 photo--d1"  data-src="la-victoria_assets/hover-web/DSCF9914.jpg" alt="" decoding="async">
+    <img class="photo photo--comer photo--9843 photo--d2"  data-src="la-victoria_assets/hover-web/DSCF9843.jpg" alt="" decoding="async">
+    <img class="photo photo--comer photo--9767 photo--d3"  data-src="la-victoria_assets/hover-web/DSCF9767.jpg" alt="" decoding="async">
   </div>
 
   <div class="desktop-stage">
@@ -1118,7 +1118,7 @@
           <span class="cafe">CAFETERÍA</span>
         </div>
 
-        <h1 class="wordmark"><img class="logo logo--solid" data-src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"><img class="logo logo--hover" data-src="../la-victoria_assets/LOGO%20OPAQUE.svg" alt="" aria-hidden="true" draggable="false"></h1>
+        <h1 class="wordmark"><img class="logo logo--solid" data-src="la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"><img class="logo logo--hover" data-src="la-victoria_assets/LOGO%20OPAQUE.svg" alt="" aria-hidden="true" draggable="false"></h1>
       </div>
 
       <!-- Address + buttons: flanking row -->
@@ -1167,7 +1167,7 @@
      aria-label="Contacto" data-i18n-aria="contactLabel" aria-hidden="true">
   <div class="contact-card">
     <button class="contact-card__close" id="contactClose" aria-label="Cerrar contacto" data-i18n-aria="closeContact">&times;</button>
-    <div class="menu-card__wordmark"><img class="logo" src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
+    <div class="menu-card__wordmark"><img class="logo" src="la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
     <div class="contact-card__lines">
       <a class="contact-card__line" href="mailto:barcafelavictoria@gmail.com">barcafelavictoria@gmail.com</a>
       <span class="contact-card__line">@la.victoria.cafe</span>
@@ -1195,7 +1195,7 @@
           <span class="bar">BAR</span>
           <span class="cafe">CAFETERÍA</span>
         </div>
-        <p class="lockup__script"><img class="logo" data-src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></p>
+        <p class="lockup__script"><img class="logo" data-src="la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></p>
       </footer>
 
       <p class="tagline">SIMPLE, HONEST COOKING</p>
@@ -1220,7 +1220,7 @@
     <div class="art">
 
       <div class="decor decor--egg" aria-hidden="true">
-        <img data-src="../la-victoria_assets/variations/egg.png" alt="">
+        <img data-src="la-victoria_assets/variations/egg.png" alt="">
       </div>
 
       <button class="lockup menu-close" type="button" data-close aria-label="Cerrar menú" data-i18n-aria="closeMenu">
@@ -1228,7 +1228,7 @@
           <span class="bar">BAR</span>
           <span class="cafe">CAFETERÍA</span>
         </span>
-        <span class="lockup__script"><img class="logo" data-src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></span>
+        <span class="lockup__script"><img class="logo" data-src="la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></span>
       </button>
 
       <a class="mlink m-carta"     href="#" data-i18n="carta" data-soon>LA CARTA</a>
@@ -1311,8 +1311,8 @@ function fillTileRow(track, src, aspect){
 }
 
 function buildStrips(){
-  fillTileRow(document.querySelector('.strip--swans .strip__track'), '../la-victoria_assets/swan_pattern.png', 1338/404);
-  fillRow(document.querySelector('.strip--eggs .strip__track'),  '../la-victoria_assets/egg.png');
+  fillTileRow(document.querySelector('.strip--swans .strip__track'), 'la-victoria_assets/swan_pattern.png', 1338/404);
+  fillRow(document.querySelector('.strip--eggs .strip__track'),  'la-victoria_assets/egg.png');
 }
 
 /* Scale the wordmark down to always fit its container (never upscale).
@@ -1541,7 +1541,7 @@ function renderMenu(key){
   const m = MENUS[key];
   let html = `
     <div class="menu-card__head"><span>BAR</span><span>CAFETERÍA</span></div>
-    <div class="menu-card__wordmark"><img class="logo" src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
+    <div class="menu-card__wordmark"><img class="logo" src="la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
     <div class="menu-card__title">${trMenu(m.title)}.</div>`;
   for(const group of m.groups){
     html += '<ul class="menu-group">';
@@ -1681,8 +1681,8 @@ function fillPhoneRow(track, src){
 }
 
 function buildPhoneMarquee(){
-  fillPhoneTileRow(document.querySelector('.p-marquee--swans .p-marquee__track'), '../la-victoria_assets/swan_pattern.png', 1338/404);
-  fillPhoneRow(document.querySelector('.p-marquee--eggs .p-marquee__track'),  '../la-victoria_assets/egg.png');
+  fillPhoneTileRow(document.querySelector('.p-marquee--swans .p-marquee__track'), 'la-victoria_assets/swan_pattern.png', 1338/404);
+  fillPhoneRow(document.querySelector('.p-marquee--eggs .p-marquee__track'),  'la-victoria_assets/egg.png');
 }
 
 const phoneMenu = document.querySelector('.screen--menu');

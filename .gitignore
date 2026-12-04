@@ -37,3 +37,6 @@ v2.html
 # Commercial font, no longer used by the site (the wordmark is now SVG).
 # Kept locally only; never publish it.
 la-victoria_assets/*.otf
+
+# Local reference copies of earlier versions; not published.
+_archive/
