@@ -33,3 +33,7 @@ v2.html
 
 # Impeccable's local tool config/cache — not site content.
 .impeccable/
+
+# Commercial font, no longer used by the site (the wordmark is now SVG).
+# Kept locally only; never publish it.
+la-victoria_assets/*.otf
