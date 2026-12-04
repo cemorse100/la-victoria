@@ -1158,20 +1158,22 @@
     </div>
   </div>
 
-  <!-- Contact window: same darkening backdrop as the menus, compact card -->
-  <div class="overlay" id="contactOverlay" role="dialog" aria-modal="true"
-       aria-label="Contacto" data-i18n-aria="contactLabel" aria-hidden="true">
-    <div class="contact-card">
-      <button class="contact-card__close" id="contactClose" aria-label="Cerrar contacto" data-i18n-aria="closeContact">&times;</button>
-      <div class="menu-card__wordmark"><img class="logo" data-src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
-      <div class="contact-card__lines">
-        <a class="contact-card__line" href="mailto:barcafelavictoria@gmail.com">barcafelavictoria@gmail.com</a>
-        <span class="contact-card__line">@la.victoria.cafe</span>
-      </div>
+</div><!-- /.site -->
+
+
+<!-- Contact window: same darkening backdrop as the menus, compact card.
+   Lives outside .site and .phone so both layouts open the same card. -->
+<div class="overlay" id="contactOverlay" role="dialog" aria-modal="true"
+     aria-label="Contacto" data-i18n-aria="contactLabel" aria-hidden="true">
+  <div class="contact-card">
+    <button class="contact-card__close" id="contactClose" aria-label="Cerrar contacto" data-i18n-aria="closeContact">&times;</button>
+    <div class="menu-card__wordmark"><img class="logo" src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
+    <div class="contact-card__lines">
+      <a class="contact-card__line" href="mailto:barcafelavictoria@gmail.com">barcafelavictoria@gmail.com</a>
+      <span class="contact-card__line">@la.victoria.cafe</span>
     </div>
   </div>
-
-</div><!-- /.site -->
+</div>
 
 
 <!-- =====================================================================
@@ -1229,9 +1231,9 @@
         <span class="lockup__script"><img class="logo" data-src="../la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></span>
       </button>
 
-      <a class="mlink m-carta"     href="#" data-i18n="carta">LA CARTA</a>
-      <a class="mlink m-contact"   href="#" data-i18n="contacto">CONTACTO</a>
-      <a class="mlink m-instagram" href="#">INSTAGRAM</a>
+      <a class="mlink m-carta"     href="#" data-i18n="carta" data-soon>LA CARTA</a>
+      <a class="mlink m-contact"   href="#" data-i18n="contacto" id="phoneContact">CONTACTO</a>
+      <a class="mlink m-instagram" href="https://www.instagram.com/la.victoria.cafe/" target="_blank" rel="noopener">INSTAGRAM</a>
 
       <button class="lang lang--bottom lang--en" type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
       <button class="lang lang--bottom lang--es" type="button" data-lang="es" aria-pressed="true" lang="es">ES</button>
@@ -1632,6 +1634,11 @@ function closeContact(){
 }
 
 contactLink.addEventListener('click', openContact);
+
+/* Phone menu: CONTACT opens the same card; LA CARTA stays blank until a
+   menu is uploaded (its link just does nothing). */
+document.getElementById('phoneContact').addEventListener('click', (e) => { e.preventDefault(); openContact(); });
+document.querySelector('.m-carta').addEventListener('click', (e) => e.preventDefault());
 contactClose.addEventListener('click', closeContact);
 contactOverlay.addEventListener('click', (e) => {
   if(e.target === contactOverlay) closeContact();
