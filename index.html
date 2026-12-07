@@ -144,7 +144,10 @@
        below: the whitespace measured at the 1440 x 985 reference view),
        another ~107. 878 + 107 = 985, so 1024/985 = 1.0396 is the largest
        slack where the content plus its minimum gaps can never be taller
-       than the container; 1.039 sits just under it. Past that, --u shrinks
+       than the container; 1.039 sat just under it. The EN / ES switch now
+       sits inside .stack (+55.3u) and both gap rows have a 51.14u minimum,
+       so the sum is ~1035.7 and the ceiling is 1024/1035.7 = 0.9887; 0.987
+       sits just under that. Past that, --u shrinks
        with the height instead of the gaps collapsing.
 
        The 1px ceiling caps --u at exactly the 1440-wide reference scale:
@@ -153,7 +156,7 @@
        + margin-inline:auto on .headline/.info) and .desktop-stage/.strip
        stay full-bleed to the actual viewport, so the marquee still scrolls
        edge-to-edge instead of being boxed to 1440px too. */
-    --u:min(var(--uw), calc(var(--uh) * 1.039), 1px);
+    --u:min(var(--uw), calc(var(--uh) * 0.987), 1px);
     /* Declared here, next to --u, not at :root: a custom property that
        reaches --u through :root's indirection computes to nothing when
        consumed by a grid item sitting in an auto track (confirmed via
@@ -173,9 +176,9 @@
     grid-template-rows:
       calc(20 * var(--u))
       auto
-      minmax(calc(51.14 * var(--u)), 99fr)
+      minmax(calc(51.14 * var(--u)), 1fr)
       auto
-      minmax(calc(55.78 * var(--u)), 108fr)
+      minmax(calc(51.14 * var(--u)), 1fr)
       auto
       calc(20 * var(--u));
   }
@@ -285,9 +288,9 @@
     transition-duration:var(--reveal-span);
   }
 
-  /* The street address links to Google Maps and keeps the text's look */
-  .map-link{ color:inherit; text-decoration:none; }
-  .map-link:hover{ text-decoration:underline; text-underline-offset:.15em; }
+  /* The street address links to Google Maps; it stays underlined so it reads as a link */
+  .map-link{ color:inherit; text-decoration:underline; text-underline-offset:.15em; text-decoration-thickness:max(1px, .06em); }
+  .map-link:hover{ opacity:.65; }
   .map-link:focus-visible{ outline:2px solid currentColor; outline-offset:3px; }
 
   .info{
@@ -313,19 +316,25 @@
     flex-direction:column;
     gap:.3em;
   }
-  /* EN / ES switch. Figma 2146:92: 24px Montserrat Medium, centred on the
-     page, its top 65.7 (at the 1440 reference) below the address block's
-     centre, less 12px so it clears the egg strip at wide sizes. Out of flow, so adding it moves nothing else. The chosen
-     language is underlined. */
+  /* EN / ES switch. Figma 2146:92: 24px Montserrat Medium, centred under
+     the address block. It is the last item in .stack, so the grid centres
+     headline + buttons + toggle as ONE group between the two strips and the
+     white space above BAR / CAFETERÍA matches the white space below the
+     toggle. The negative margin cancels most of .stack's 65u gap so it sits
+     about 26u under the address, as in the frame. */
   .site-lang{
-    position:absolute;
-    left:50%;
-    top:calc(50% + 65.7 * var(--u) - 12px);
-    transform:translateX(-50%);
     display:flex;
     align-items:baseline;
+    justify-content:center;
     white-space:nowrap;
     line-height:normal;
+    font-weight:500;
+    letter-spacing:-0.02em;
+    font-size:calc(24 * var(--u));
+    color:var(--red-deep);
+    margin-top:calc(-39 * var(--u));
+    position:relative;
+    z-index:2;
   }
   .site-lang__btn{
     appearance:none;
@@ -1130,13 +1139,13 @@
           <span><a class="map-link" href="https://maps.app.goo.gl/kpdXXchTcgh9HaXq9" target="_blank" rel="noopener">C/&nbsp;DELS&nbsp;METGES,&nbsp;12&nbsp;(EL&nbsp;BORN)</a></span>
         </div>
         <button type="button" class="menu-link contacto" id="contactoLink" aria-haspopup="dialog" data-i18n="contacto">CONTACTO</button>
+      </div>
 
-        <!-- EN / ES switch (Figma 2146:92): centred under the address block -->
-        <div class="site-lang" role="group" aria-label="Idioma" data-i18n-aria="langLabel">
-          <button type="button" class="site-lang__btn" data-lang="es" aria-pressed="true" lang="es">ES</button>
-          <span class="site-lang__sep" aria-hidden="true">&nbsp;/&nbsp;</span>
-          <button type="button" class="site-lang__btn" data-lang="en" aria-pressed="false" lang="en">EN</button>
-        </div>
+      <!-- EN / ES switch (Figma 2146:92): centred under the address block -->
+      <div class="site-lang" role="group" aria-label="Idioma" data-i18n-aria="langLabel">
+        <button type="button" class="site-lang__btn" data-lang="es" aria-pressed="true" lang="es">ES</button>
+        <span class="site-lang__sep" aria-hidden="true">&nbsp;/&nbsp;</span>
+        <button type="button" class="site-lang__btn" data-lang="en" aria-pressed="false" lang="en">EN</button>
       </div>
 
     </div><!-- /.stack -->
