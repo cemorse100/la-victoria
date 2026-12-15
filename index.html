@@ -34,7 +34,7 @@
 
   :root{
     /* shared */
-    --cream:#F7F9EF;
+    --cream:#F7F6F2;
     --red:#ad1932;      /* wordmark + buttons */
 
     /* desktop */
@@ -458,9 +458,9 @@
     width:clamp(42px,5vw,54px);
     height:clamp(42px,5vw,54px);
     border-radius:50%;
-    border:1.5px solid rgba(173,25,50,.45);
-    background:rgba(173,25,50,.06);
-    color:var(--red);
+    border:1.5px solid rgba(247,246,242,.55);
+    background:rgba(247,246,242,.08);
+    color:var(--cream);
     font-size:clamp(20px,2.6vw,26px);
     line-height:1;
     cursor:pointer;
@@ -473,15 +473,15 @@
     transition:opacity .45s ease .25s, transform .45s ease .25s, background .18s ease, border-color .18s ease;
     z-index:101;
   }
-  .overlay__close:hover{ background:rgba(173,25,50,.14); border-color:var(--red); }
-  .overlay__close:focus-visible{ outline:2px solid var(--red); outline-offset:3px; }
+  .overlay__close:hover{ background:rgba(247,246,242,.2); border-color:var(--cream); }
+  .overlay__close:focus-visible{ outline:2px solid var(--cream); outline-offset:3px; }
   .overlay.open .overlay__close{ opacity:1; transform:scale(1); pointer-events:auto; }
 
   /* menu card (the "image" that rises up) */
   .menu-card{
     position:relative;
     display:flex;
-    width:min(560px, 100%);
+    width:min(870px, 100%);        /* wide enough for every item on one line (desktop) */
     max-height:100%;
     overflow:hidden;                 /* card clips; inner element scrolls */
     background:var(--cream);
@@ -497,7 +497,7 @@
     flex:1 1 auto;
     min-height:0;
     overflow-y:auto;
-    padding:clamp(28px,5vw,56px) clamp(22px,5vw,54px);
+    padding:clamp(28px,5vw,56px) 32px;
     text-align:center;
     -webkit-overflow-scrolling:touch;
     scrollbar-width:none;            /* hide native scrollbar (Firefox) */
@@ -533,6 +533,8 @@
   }
 
   .menu-card__head{
+    max-width:452px;        /* BAR / CAFETERÍA stay the distance from the wordmark they had at the old 560px card */
+    margin-inline:auto;
     display:flex;
     justify-content:space-between;
     align-items:center;
@@ -556,12 +558,21 @@
     font-family:'Montserrat';
     font-weight:600;
     letter-spacing:.12em;
-    text-decoration:underline;
-    text-underline-offset:4px;
     color:var(--red);
     font-size:clamp(15px,3.4vw,20px);
     margin-bottom:1.4em;
   }
+  .menu-tab{
+    font:inherit; letter-spacing:inherit; color:inherit;
+    background:none; border:0; padding:0 .2em; cursor:pointer;
+    text-underline-offset:4px;
+    opacity:.55;
+    transition:opacity .18s ease;
+  }
+  .menu-tab:hover{ opacity:.85; }
+  .menu-tab[aria-selected="true"]{ text-decoration:underline; opacity:1; }
+  .menu-tab:focus-visible{ outline:2px solid var(--red); outline-offset:4px; }
+  .menu-tab__sep{ margin:0 .35em; }
   .menu-group{ margin-bottom:1.7em; }
   .menu-group:last-child{ margin-bottom:0; }
   .menu-group li{
@@ -944,49 +955,43 @@
   body.menu-open .menu-close{
     transform:translateX(-50%);
   }
-  /* 17.515 = 20 x 0.87574, matching this lock-up's width/script/gap ratio to
-     the home one. The frame specified 18.76, which left BAR/CAFETERÍA 7%
-     large against its block and made the menu eyebrow read bigger and more
-     tightly spaced than the home eyebrow. The home info card scales all four
-     values uniformly, so the frame's 18.76 was the odd one out. */
-  .menu-close .lockup__eyebrow{ font-size:calc(17.515 * var(--u)); }
+  /* Every dimension here is the home lock-up's x 0.8643 (330.638 / 382.555):
+     width, gap, script AND eyebrow (21.706 x 0.8643 = 18.761). The morph
+     scales the whole lock-up by that one factor, so the eyebrow has to sit
+     in the same proportion as home or BAR / CAFETERÍA visibly jump when the
+     menu finishes opening. */
+  .menu-close .lockup__eyebrow{ font-size:calc(18.761 * var(--u)); }
   .menu-close .lockup__script{ font-size:calc(102.872 * var(--u)); }
 
-  /* Dismiss — an explicit way out of the menu, in the top-right corner.
-     The frames don't draw one, so it borrows the home screen's rust red for
-     its ring and glyph over a tinted wash of the same colour.
-
-     Equal 16 inset from the top and right edges, so it reads as a corner
-     control. That puts it across the lock-up's BAR/CAFETERÍA line; the wash
-     is light enough that the type still reads underneath. */
+  /* Close — invisible to sighted touch users (tapping the logo or any empty
+     space closes the menu), but still a real button in the tab order and
+     the accessibility tree. It only draws itself while keyboard-focused,
+     centred between EN and ES on the bottom row. */
   .menu-dismiss{
     position:absolute;
-    top:calc(16 * var(--u) + env(safe-area-inset-top, 0px));
-    right:calc(16 * var(--u));
+    left:calc(196.5 * var(--u));
+    bottom:calc(23.5 * var(--u) + env(safe-area-inset-bottom, 0px));   /* 19 + half the size difference: centres on EN / ES */
+    transform:translateX(-50%);
     z-index:4;
-
-    width:calc(44 * var(--u));
-    height:calc(44 * var(--u));
-    display:grid;
-    place-items:center;
-
-    padding:0;
-    border:max(1px, calc(2.4 * var(--u))) solid var(--ink);
-    border-radius:50%;
-    /* At 80% the fill covers the type behind it, which also means a rust X
-       would vanish into it — hence the cream glyph. */
-    background:rgba(142,42,11,0.8);
-    color:var(--cream);
+    display:flex;
+    align-items:center;
+    gap:calc(5 * var(--u));
+    padding:calc(10 * var(--u)) calc(12 * var(--u));
+    margin:calc(-10 * var(--u)) calc(-12 * var(--u));   /* bigger tap area, same layout */
+    font-family:inherit;
+    font-weight:500;
+    font-size:calc(15 * var(--u));
+    line-height:normal;
+    letter-spacing:0.04em;
+    color:var(--red);
+    background:none;
+    border:0;
     cursor:pointer;
     opacity:0;
-    transition:opacity var(--menu-dur) var(--menu-ease),
-               background 160ms ease, transform 160ms ease;
+    pointer-events:none;     /* never catches a stray touch */
   }
-  body.menu-open .menu-dismiss{ opacity:1; }
-  .menu-dismiss:hover{ background:rgba(142,42,11,0.95); }
-  .menu-dismiss:active{ transform:scale(0.9); }
-  .menu-dismiss svg{ width:46%; height:46%; }
-  .menu-dismiss::after{ content:''; position:absolute; inset:calc(-6 * var(--u)); }
+  .menu-dismiss:focus-visible{ opacity:1; outline:2px solid var(--red); outline-offset:2px; }
+  .menu-dismiss svg{ width:calc(9 * var(--u)); height:calc(9 * var(--u)); flex:none; }
 
   /* Menu links.
      These and the EN/ES switch share one rigid translate, so they enter as a
@@ -1084,11 +1089,15 @@
      specificity as `.site{display:none}`, so the switch only wins if it
      comes after it.
      ===================================================================== */
+  @media (min-width:1000px){
+    .menu-group li{ white-space:nowrap; }   /* narrower windows let long items wrap instead of clipping */
+  }
   @media (min-width:721px){
     .phone{ display:none; }
   }
   @media (max-width:720px){
     .site{ display:none; }
+    #overlay{ padding-top:68px; }   /* clears the close button above the card */
     body{ background:var(--backdrop); overflow:hidden; }
   }
 </style>
@@ -1157,6 +1166,9 @@
 
   </div><!-- /.desktop-stage -->
 
+</div><!-- /.site -->
+
+
   <!-- Menu overlay -->
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-hidden="true">
     <button class="overlay__close" id="closeBtn" aria-label="Cerrar menú" data-i18n-aria="closeMenu">&times;</button>
@@ -1167,8 +1179,6 @@
       <div class="menu-scroll" id="menuScroll"></div>
     </div>
   </div>
-
-</div><!-- /.site -->
 
 
 <!-- Contact window: same darkening backdrop as the menus, compact card.
@@ -1249,7 +1259,8 @@
       <button class="lang lang--bottom lang--es" type="button" data-lang="es" aria-pressed="true" lang="es">ES</button>
 
       <button class="menu-dismiss" type="button" data-close aria-label="Cerrar menú" data-i18n-aria="closeMenu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <span data-i18n="close">CERRAR</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
       </button>
 
     </div>
@@ -1407,36 +1418,36 @@ NARROW.addEventListener('change', onBreakpoint);
    [data-i18n] swaps textContent, [data-i18n-aria] swaps aria-label.
    ===================================================================== */
 const I18N = {
-  es:{ carta:'LA CARTA', contacto:'CONTACTO',
+  es:{ carta:'LA CARTA', contacto:'CONTACTO', close:'CERRAR',
        langLabel:'Idioma', closeMenu:'Cerrar menú', menuNav:'Menú',
        contactLabel:'Contacto', closeContact:'Cerrar contacto' },
-  en:{ carta:'THE MENU', contacto:'CONTACT',
+  en:{ carta:'THE MENU', contacto:'CONTACT', close:'CLOSE',
        langLabel:'Language', closeMenu:'Close menu', menuNav:'Menu',
        contactLabel:'Contact', closeContact:'Close contact' }
 };
 /* Menu text, keyed by the Spanish line. Anything not listed (CROISSANT,
    COOKIES, BIKINI, GILDAS, AMERICANO, …) is the same in both languages. */
 const MENU_EN = {
-  'LA CARTA':'THE MENU', 'DE BEBER':'DRINKS',
-  'PAIN AU CHOCOLAT O BRIOX DE CHOCOLATE':'PAIN AU CHOCOLAT OR CHOCOLATE BRIOCHE',
-  'SCONES CON MERMELADA Y NATA':'SCONES WITH JAM & CREAM',
-  'DATILES RELLENOS CON MANTEQUILLA DE MANÍ & BAÑADOS EN CHOCLATE':'DATES STUFFED WITH PEANUT BUTTER & DIPPED IN CHOCOLATE',
-  'BUDÍN DE LIMON & AMAPOLAS CON NATA & ACEITE DE OLIVA':'LEMON & POPPY SEED CAKE WITH CREAM & OLIVE OIL',
-  'PANCAKES DE ARANDANOS CON FRUTA, YOGURT & MIEL':'BLUEBERRY PANCAKES WITH FRUIT, YOGURT & HONEY',
-  'YOGURT, FRUTA DE ESTACIÓN & GRANOLA':'YOGURT, SEASONAL FRUIT & GRANOLA',
-  'BRIOCHE DE HUEVO Y PANCETA':'EGG & BACON BRIOCHE',
-  'EL CROISSANT DE LA VICTORIA CON HUEVOS, JAMON IBERICO & SALSA YOGURT':'LA VICTORIA CROISSANT WITH EGGS, IBERIAN HAM & YOGURT SAUCE',
-  'HUEVO REVUELTO, QUESO MANCHEGO, VERDURA DE ESTACIÓN & PAN':'SCRAMBLED EGGS, MANCHEGO CHEESE, SEASONAL VEGETABLES & BREAD',
-  'extra bacon 3,50€ / extra sardina 3,50€ / extra queso 2,50€ / extra avocado 2,50€':'extra bacon 3,50€ / extra sardine 3,50€ / extra cheese 2,50€ / extra avocado 2,50€',
-  'HUEVO PASADO POR AGUA CON JAMON, QUESO MANTEQUILLA & PAN DE MASA MADRE':'SOFT-BOILED EGG WITH HAM, BUTTER CHEESE & SOURDOUGH BREAD',
-  'QUICHE DEL DIA CON ENSALADA':'QUICHE OF THE DAY WITH SALAD',
-  'WRAP DE POLLO & COLESLAW':'CHICKEN WRAP & COLESLAW',
-  'ESCALOPOE DE POLLO CON HUEVO & ENSALADA VERDE':'CHICKEN ESCALOPE WITH EGG & GREEN SALAD',
-  'ENSALADA DE TOMATE CON AJO BLANCO':'TOMATO SALAD WITH AJO BLANCO',
+  'DE COMER':'FOOD', 'DE BEBER':'DRINKS',
+  'SCONES CON MERMELADA Y NATA MONTADA':'SCONES WITH JAM & WHIPPED CREAM',
+  'DÁTILES RELLENOS CON MANTEQUILLA DE MANÍ & CHOCOLATE':'DATES STUFFED WITH PEANUT BUTTER & CHOCOLATE',
+  'BANANA BREAD CON CREMA DE VAINILLA, CARAMELO DE TOFFEE & FRUTOS SECOS':'BANANA BREAD WITH VANILLA CREAM, TOFFEE CARAMEL & NUTS',
+  'BUDÍN DE LIMÓN & AMAPOLAS CON NATA & ACEITE DE OLIVA CÍTRICO':'LEMON POPPY SEED CAKE WITH CREAM & CITRUS OLIVE OIL',
+  'PANCAKES DE ARÁNDANOS CON FRUTA FRESCA, YOGUR & MIEL':"BLUEBERRY PANCAKES WITH FRESH FRUIT, YOGURT & HONEY",
+  'YOGUR, FRUTA DE ESTACIÓN & GRANOLA CASERA':'YOGURT, SEASONAL FRUIT & HOMEMADE GRANOLA',
+  'TOSTADO (JAMÓN & QUESO)':'TOASTIE (HAM & CHEESE)',
+  'BOCADILLO DE HUEVO Y BACON':'BACON AND EGG ROLL',
+  'EL CROISSANT DE LA VICTORIA CON HUEVOS, JAMÓN IBÉRICO & SALSA DE YOGUR':'LA VICTORIA CROISSANT WITH EGGS, IBERIC HAM & YOGHURT SAUCE',
+  'HUEVO REVUELTO, QUESO MANCHEGO, VERDURA DE ESTACIÓN & PAN':'SCRAMBLED EGGS, MANCHEGO CHEESE, SEASONAL VEGGIES & BREAD',
+  'extra bacon 3,50€ / extra sardinas 3,50€ / extra queso 2,50€ / extra aguacate 2,50€':'add bacon 3,50€ / add sardines 3,50€ / add cheese 2,50€ / add avocado 2,50€',
+  'HUEVO PASADO POR AGUA CON JAMÓN, QUESO, MANTEQUILLA & PAN DE MASA MADRE':'SOFT BOILED EGG WITH HAM, CHEESE, BUTTER & SOURDOUGH BREAD',
+  'QUICHE DEL DÍA CON ENSALADA':'QUICHE OF THE DAY WITH SALAD',
+  'WRAP DE POLLO & COLESLAW':'CHICKEN & COLESLAW WRAP',
+  'ESCALOPE DE POLLO CON HUEVO POCHADO & ENSALADA':'CHICKEN SCHNITZEL WITH A POACHED EGG AND SALAD',
   'OLIVAS':'OLIVES',
-  'PATATAS CHIPS CON HUEVAS DE TRUCHA':'POTATO CHIPS WITH TROUT ROE',
-  'CAFÉ CON LECHE':'COFFEE WITH MILK', 'CAFÉ DE FILTRO':'FILTER COFFEE',
-  'AGUA':'WATER', 'SODA DE MANZANA':'APPLE SODA', 'ZUMO DE NARANJA':'ORANGE JUICE',
+  'extra leche de avena 0,25€ / extra leche de coco 0,35€':'extra oat milk 0,25€ / extra coco milk 0,35€',
+  'AGUA':'WATER', 'AGUA CON GAS (VICHY)':'SPARKLING WATER (VICHY)',
+  'SODA DE MANZANA':'APPLE SODA', 'ZUMO DE NARANJA':'ORANGE JUICE',
   'CAÑITA':'SMALL BEER', 'COPA DE CERVEZA':'GLASS OF BEER', 'VINO ROSADO':'ROSÉ WINE',
   'VERMUT':'VERMOUTH'
 };
@@ -1462,63 +1473,61 @@ function applyLang(next){
 
 const MENUS = {
   comer: {
-    title: 'LA CARTA',
     groups: [
-      [ ['CROISSANT','2,80€'],
-        ['PAIN AU CHOCOLAT O BRIOX DE CHOCOLATE','3,50€'],
-        ['SCONES CON MERMELADA Y NATA','4,30€'],
-        ['DATILES RELLENOS CON MANTEQUILLA DE MANÍ & BAÑADOS EN CHOCLATE','3,00€'],
-        ['BUDÍN DE LIMON & AMAPOLAS CON NATA & ACEITE DE OLIVA','4,50€'],
-        ['COOKIES','3,50€'],
-        ['PANCAKES DE ARANDANOS CON FRUTA, YOGURT & MIEL','7,50€'],
-        ['YOGURT, FRUTA DE ESTACIÓN & GRANOLA','8,00€'] ],
-      [ ['BIKINI','5,50€'],
-        ['BRIOCHE DE HUEVO Y PANCETA','8,50€'],
-        ['EL CROISSANT DE LA VICTORIA CON HUEVOS, JAMON IBERICO & SALSA YOGURT','12,50€'] ],
-      [ ['HUEVO REVUELTO, QUESO MANCHEGO, VERDURA DE ESTACIÓN & PAN','11,00€'],
-        ['extra bacon 3,50€ / extra sardina 3,50€ / extra queso 2,50€ / extra avocado 2,50€', null, true],
-        ['HUEVO PASADO POR AGUA CON JAMON, QUESO MANTEQUILLA & PAN DE MASA MADRE','11,00€'],
-        ['extra bacon 3,50€ / extra sardina 3,50€ / extra queso 2,50€ / extra avocado 2,50€', null, true] ],
-      [ ['QUICHE DEL DIA CON ENSALADA','12,00€'],
-        ['WRAP DE POLLO & COLESLAW','9,00€'],
-        ['ESCALOPOE DE POLLO CON HUEVO & ENSALADA VERDE','15,00€'],
-        ['ENSALADA DE TOMATE CON AJO BLANCO','13,00€'] ],
-      [ ['OLIVAS','2,80€'],
-        ['PATATAS CHIPS CON HUEVAS DE TRUCHA','6,20€'],
-        ['GILDAS','3,20€'] ]
+      [ ['CROISSANT','2,90€'],
+        ['PAIN AU CHOCOLAT','3,50€'],
+        ['SCONES CON MERMELADA Y NATA MONTADA','4,80€'],
+        ['DÁTILES RELLENOS CON MANTEQUILLA DE MANÍ & CHOCOLATE','3,00€'],
+        ['BANANA BREAD CON CREMA DE VAINILLA, CARAMELO DE TOFFEE & FRUTOS SECOS','4,90€'],
+        ['BUDÍN DE LIMÓN & AMAPOLAS CON NATA & ACEITE DE OLIVA CÍTRICO','4,80€'],
+        ['COOKIES','3,70€'],
+        ['PANCAKES DE ARÁNDANOS CON FRUTA FRESCA, YOGUR & MIEL','10,50€'],
+        ['YOGUR, FRUTA DE ESTACIÓN & GRANOLA CASERA','9,50€'] ],
+      [ ['TOSTADO (JAMÓN & QUESO)','5,70€'],
+        ['BOCADILLO DE HUEVO Y BACON','8,50€'],
+        ['EL CROISSANT DE LA VICTORIA CON HUEVOS, JAMÓN IBÉRICO & SALSA DE YOGUR','12,50€'] ],
+      [ ['HUEVO REVUELTO, QUESO MANCHEGO, VERDURA DE ESTACIÓN & PAN','11,50€'],
+        ['extra bacon 3,50€ / extra sardinas 3,50€ / extra queso 2,50€ / extra aguacate 2,50€', null, true],
+        ['HUEVO PASADO POR AGUA CON JAMÓN, QUESO, MANTEQUILLA & PAN DE MASA MADRE','11,00€'],
+        ['extra bacon 3,50€ / extra sardinas 3,50€ / extra queso 2,50€ / extra aguacate 2,50€', null, true] ],
+      [ ['QUICHE DEL DÍA CON ENSALADA','12,00€'],
+        ['WRAP DE POLLO & COLESLAW','9,20€'],
+        ['ESCALOPE DE POLLO CON HUEVO POCHADO & ENSALADA','15,00€'] ],
+      [ ['OLIVAS','3,20€'],
+        ['GILDAS','3,30€'] ]
     ]
   },
-  /* CONTACTO opens the contact card now, not this — no button calls
-     openMenu('beber') anymore. Kept as-is (not deleted) so the drinks list
-     is ready to merge into LA CARTA's groups above when that menu is
-     re-uploaded. */
   beber: {
-    title: 'DE BEBER',
     groups: [
       [ ['ESPRESSO (DOUBLE SHOT)','2,30€'],
-        ['AMERICANO','2,50€'],
-        ['CORTADO','2,20€'],
-        ['CAFÉ CON LECHE','2,80€'],
+        ['AMERICANO','2,80€'],
+        ['CORTADO','2,30€'],
+        ['LATTE','2,80€'],
         ['FLAT WHITE','3,20€'],
-        ['CAFÉ DE FILTRO','3,00€'],
-        ['MATCHA LATTE','4,00€'],
-        ['CHAI LATTE','4,00€'],
+        ['BATCH BREW','3,00€'],
+        ['MATCHA LATTE','4,10€'],
+        ['CHAI LATTE','4,10€'],
+        ['DIRTY CHAI','4,90€'],
         ['BABYCCINO','1,20€'] ],
       [ ['ICED LATTE','4,00€'],
-        ['ICED AMERICANO','2,90€'],
-        ['ICED MATCHA','4,50€'],
-        ['ICED CHAI','4,50€'] ],
+        ['ICED AMERICANO','3,20€'],
+        ['ICED MATCHA','4,60€'],
+        ['ICED CHAI','4,60€'],
+        ['ICED DIRTY CHAI','5,30€'],
+        ['AFFOGATO','4,90€'],
+        ['extra leche de avena 0,25€ / extra leche de coco 0,35€', null, true] ],
       [ ['AGUA','2,50€'],
-        ['VICHY','3,00€'],
+        ['AGUA CON GAS (VICHY)','3,00€'],
         ['SODA DE MANZANA','3,00€'],
-        ['ZUMO DE NARANJA','3,80€'] ],
+        ['ZUMO DE NARANJA','4,30€'] ],
       [ ['CAÑITA','2,50€'],
         ['COPA DE CERVEZA','3,50€'],
         ['VINO ROSADO','3,80€'],
         ['VERMUT','2,90€'],
         ['APEROL SPRITZ','6,50€'],
         ['ESPRESSO MARTINI','11,00€'],
-        ['GIN TONIC','11,00€'] ]
+        ['GIN TONIC','11,00€'],
+        ['MIMOSA','9,00€'] ]
     ]
   }
 };
@@ -1546,13 +1555,25 @@ function updateScrollbar(){
   menuThumb.style.top    = (trackH - thumbH) * ratio + 'px';
 }
 menuScroll.addEventListener('scroll', updateScrollbar, { passive:true });
+/* DE COMER / DE BEBER switch inside the card */
+menuScroll.addEventListener('click', (e) => {
+  const tab = e.target.closest('.menu-tab');
+  if(!tab || tab.dataset.tab === openMenuKey) return;
+  openMenuKey = tab.dataset.tab;
+  renderMenu(openMenuKey);
+  requestAnimationFrame(updateScrollbar);
+});
 
 function renderMenu(key){
   const m = MENUS[key];
   let html = `
     <div class="menu-card__head"><span>BAR</span><span>CAFETERÍA</span></div>
     <div class="menu-card__wordmark"><img class="logo" src="la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></div>
-    <div class="menu-card__title">${trMenu(m.title)}.</div>`;
+    <div class="menu-card__title" role="tablist">
+      <button type="button" role="tab" class="menu-tab" data-tab="comer" aria-selected="${key==='comer'}">${trMenu('DE COMER')}</button>
+      <span class="menu-tab__sep" aria-hidden="true">/</span>
+      <button type="button" role="tab" class="menu-tab" data-tab="beber" aria-selected="${key==='beber'}">${trMenu('DE BEBER')}</button>
+    </div>`;
   for(const group of m.groups){
     html += '<ul class="menu-group">';
     for(const item of group){
@@ -1645,10 +1666,9 @@ function closeContact(){
 
 contactLink.addEventListener('click', openContact);
 
-/* Phone menu: CONTACT opens the same card; LA CARTA stays blank until a
-   menu is uploaded (its link just does nothing). */
+/* Phone menu: CONTACT and THE MENU open the same cards as on desktop. */
 document.getElementById('phoneContact').addEventListener('click', (e) => { e.preventDefault(); openContact(); });
-document.querySelector('.m-carta').addEventListener('click', (e) => e.preventDefault());
+document.querySelector('.m-carta').addEventListener('click', (e) => { e.preventDefault(); openMenu('comer'); });
 contactClose.addEventListener('click', closeContact);
 contactOverlay.addEventListener('click', (e) => {
   if(e.target === contactOverlay) closeContact();
