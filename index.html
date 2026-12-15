@@ -23,13 +23,13 @@
 
        > 720px   .site   the desktop page (cream, marquee strips, hover
                          photo reveals, menu + contact cards)
-       <= 720px  .phone  mobile variation 2 (photo, cream info card,
+       <= 720px  .phone  mobile (photo, cream info card,
                          full-screen menu frame)
 
      Whichever layout is inactive is display:none, and its images are held
      in data-src so the browser never downloads the other design's assets.
      Narrowing a desktop window past 720px swaps to the phone view, matted
-     on the dark backdrop exactly as the variation mockups previewed it.
+     on the dark backdrop as a letterbox.
      ===================================================================== */
 
   :root{
@@ -50,12 +50,7 @@
     --reveal-step: 0.1875s;  /* --reveal-span / 4 — enter fade + stagger */
     --reveal-out:  0.375s;   /* exit fade, all four at once */
 
-    /* mobile (variation 2) */
-    --card-bg:#ece7d7;
-    --card-border:#efe8df;
-    --ink:#8e2a0b;        /* card headings + labels over photography */
-    --muted:#72625a;      /* card secondary copy */
-    --rule:#fbf4df;       /* hamburger rules */
+    /* mobile */
     --backdrop:#2d221e;   /* letterbox behind the phone on a desktop */
 
     /* ----- phone menu open/close -----
@@ -656,17 +651,15 @@
 
 
   /* =====================================================================
-     MOBILE — v2 (alternate home + the live egg menu)
+     MOBILE — home + menu
 
-     HOME is the Figma 2312:963 design (see mobile-v2.html): swan/egg
+     HOME is the Figma 2312:963 design: swan/egg
      marquees, a centred BAR/CAFETERÍA + script wordmark, tagline,
      address/hours and a MENU pill. Built from a 402 x 874 Figma artboard.
 
-     MENU is variation 2's existing egg-background frame, reused verbatim —
-     same markup, same CSS, same egg/link/dismiss animation. Only the
-     lock-up morph (below) is retargeted from variation 2's cream bottom
-     lock-up onto this file's red, mid-screen one, and the colour side of
-     the morph is dropped since both ends are already red.
+     MENU is the egg-background frame (Figma 2264:1695). Its lock-up morphs
+     from the home screen's red, mid-screen lock-up (see measureMorph);
+     colour never animates since both ends are red.
 
      SCALING MODEL
      -------------
@@ -882,7 +875,7 @@
   body.menu-open .menu-pill{ pointer-events:none; }
 
   /* =====================================================================
-     MENU — variation 2's egg frame, reused verbatim (Figma 2264:1695)
+     MENU — the egg frame (Figma 2264:1695)
      ===================================================================== */
 
   .art{
@@ -923,12 +916,12 @@
   body.menu-open .screen--menu::before{ opacity:1; }
 
   /* The lock-up doubles as a close control — tapping the logo returns home,
-     as does the back button below, tapping empty background, or Escape.
+     as does tapping empty background, Escape, or the hidden Close button.
 
      It is also the animation's centrepiece. Its CLOSED state is defined as
-     "sitting exactly on top of the home lock-up, in cream" — the --morph-*
+     "sitting exactly on top of the home lock-up" — the --morph-*
      deltas are measured by JS (see measureMorph) — so opening is a plain
-     transition to its natural position and colour, and closing reverses for
+     transition to its natural position, and closing reverses for
      free. The home lock-up blanks out on the same frame, so the two are
      never on screen together: one becomes the other. */
   .menu-close{
@@ -1172,7 +1165,7 @@
   <!-- Menu overlay -->
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-hidden="true">
     <button class="overlay__close" id="closeBtn" aria-label="Cerrar menú" data-i18n-aria="closeMenu">&times;</button>
-    <div class="menu-card" id="menuCard">
+    <div class="menu-card">
       <div class="menu-scrollbar" id="menuScrollbar" aria-hidden="true">
         <span class="menu-scrollbar__thumb" id="menuThumb"></span>
       </div>
@@ -1197,7 +1190,7 @@
 
 
 <!-- =====================================================================
-     MOBILE  (<= 720px) — v2 (alternate home + the live egg menu)
+     MOBILE  (<= 720px) — home + menu
      ===================================================================== -->
 <div class="phone">
 
@@ -1251,7 +1244,7 @@
         <span class="lockup__script"><img class="logo" data-src="la-victoria_assets/LOGO%20SOLID.svg" alt="La Victoria" draggable="false"></span>
       </button>
 
-      <a class="mlink m-carta"     href="#" data-i18n="carta" data-soon>LA CARTA</a>
+      <a class="mlink m-carta"     href="#" data-i18n="carta">LA CARTA</a>
       <a class="mlink m-contact"   href="#" data-i18n="contacto" id="phoneContact">CONTACTO</a>
       <a class="mlink m-instagram" href="https://www.instagram.com/la.victoria.cafe/" target="_blank" rel="noopener">INSTAGRAM</a>
 
@@ -1304,11 +1297,11 @@ const phoneEl = document.querySelector('.phone');
    items to cover the viewport (even count, so the 0°/180° + margin
    alternation stays consistent across the loop seam), then duplicate
    so translateX(-50%) is perfectly seamless. */
-function fillRow(track, src){
+function fillRow(track, src, width){
   track.innerHTML = '<img src="' + src + '" alt="">';
   const box = track.firstElementChild.getBoundingClientRect().width;
   const minAdvance = box * 0.37;                 // smallest of the two overlaps
-  let need = Math.ceil((window.innerWidth + box * 4) / minAdvance) + 2;
+  let need = Math.ceil((width + box * 4) / minAdvance) + 2;
   if(need % 2) need++;                            // keep alternation phase across the seam
   let html = '';
   for(let i = 0; i < need; i++) html += '<img src="' + src + '" alt="">';
@@ -1316,11 +1309,11 @@ function fillRow(track, src){
 }
 
 /* Swans: a pre-rendered seamless pattern tile, repeated edge-to-edge
-   to cover the viewport, then duplicated for the translateX(-50%) loop. */
-function fillTileRow(track, src, aspect){
-  const stripH = track.closest('.strip').getBoundingClientRect().height;
+   to cover `width`, then duplicated for the translateX(-50%) loop. */
+function fillTileRow(track, src, aspect, strip, width){
+  const stripH = strip.getBoundingClientRect().height;
   const tileW = stripH * aspect;               // known from the tile's dimensions
-  const need = Math.ceil((window.innerWidth + tileW * 2) / tileW) + 1;
+  const need = Math.ceil((width + tileW * 2) / tileW) + 1;
   // Set explicit width/height inline so the track is correctly sized the moment
   // it's built — before the large pattern PNG has loaded. With CSS width:auto,
   // an unloaded image measures 0, so on a cold (uncached) visit the strip had no
@@ -1331,9 +1324,19 @@ function fillTileRow(track, src, aspect){
   track.innerHTML = html + html;
 }
 
+/* Desktop strips tile to the window; the phone's marquee tiles to its own
+   box (.phone caps out at 600px on a wide screen). */
+const SWAN_TILE = ['la-victoria_assets/swan_pattern.png', 1338/404];
+function buildMarquee(swanTrack, eggTrack, strip, width){
+  fillTileRow(swanTrack, SWAN_TILE[0], SWAN_TILE[1], strip, width);
+  fillRow(eggTrack, 'la-victoria_assets/egg.png', width);
+}
+
 function buildStrips(){
-  fillTileRow(document.querySelector('.strip--swans .strip__track'), 'la-victoria_assets/swan_pattern.png', 1338/404);
-  fillRow(document.querySelector('.strip--eggs .strip__track'),  'la-victoria_assets/egg.png');
+  const swans = document.querySelector('.strip--swans');
+  buildMarquee(swans.querySelector('.strip__track'),
+               document.querySelector('.strip--eggs .strip__track'),
+               swans, window.innerWidth);
 }
 
 /* Scale the wordmark down to always fit its container (never upscale).
@@ -1682,37 +1685,11 @@ document.addEventListener('keydown', (e) => {
    MOBILE — home marquee + menu frame
    ===================================================================== */
 
-/* ---------- Build the home screen's seamless marquee tracks ----------
-   Same tiling math as the desktop's fillTileRow/fillRow, but measured
-   against the strip's own box (not window.innerWidth), since .phone caps
-   out at 600px on a wide screen. */
-function fillPhoneTileRow(track, src, aspect){
-  const strip = track.closest('.p-marquee');
-  const stripH = strip.getBoundingClientRect().height;
-  const stripW = strip.getBoundingClientRect().width;
-  const tileW = stripH * aspect;
-  const need = Math.ceil((stripW + tileW * 2) / tileW) + 1;
-  const tile = '<img src="' + src + '" alt="" style="width:' + tileW + 'px;height:' + stripH + 'px">';
-  let html = '';
-  for(let i = 0; i < need; i++) html += tile;
-  track.innerHTML = html + html;
-}
-
-function fillPhoneRow(track, src){
-  track.innerHTML = '<img src="' + src + '" alt="">';
-  const box = track.firstElementChild.getBoundingClientRect().width;
-  const stripW = track.closest('.p-marquee').getBoundingClientRect().width;
-  const minAdvance = box * 0.37;
-  let need = Math.ceil((stripW + box * 4) / minAdvance) + 2;
-  if(need % 2) need++;
-  let html = '';
-  for(let i = 0; i < need; i++) html += '<img src="' + src + '" alt="">';
-  track.innerHTML = html + html;
-}
-
 function buildPhoneMarquee(){
-  fillPhoneTileRow(document.querySelector('.p-marquee--swans .p-marquee__track'), 'la-victoria_assets/swan_pattern.png', 1338/404);
-  fillPhoneRow(document.querySelector('.p-marquee--eggs .p-marquee__track'),  'la-victoria_assets/egg.png');
+  const swans = document.querySelector('.p-marquee--swans');
+  buildMarquee(swans.querySelector('.p-marquee__track'),
+               document.querySelector('.p-marquee--eggs .p-marquee__track'),
+               swans, swans.getBoundingClientRect().width);
 }
 
 const phoneMenu = document.querySelector('.screen--menu');
@@ -1724,11 +1701,11 @@ const menuClose = document.querySelector('.menu-close');  // menu lock-up (red, 
    CSS holds the menu lock-up's CLOSED state at translate(--morph-x, --morph-y)
    scale(--morph-s); these are the deltas that land it precisely on the home
    lock-up, so opening reads as that one piece of type travelling up the
-   screen and shrinking into the menu header. Both ends are red, so — unlike
-   variation 2's cream-to-red version of this morph — colour never animates.
+   screen and shrinking into the menu header. Both ends are red, so colour
+   never animates.
 
    The two lock-ups no longer share a common ancestor box (home lays out on
-   a CSS grid, the menu keeps variation 2's absolutely-positioned .art), so
+   a CSS grid, the menu uses the absolutely-positioned .art), so
    this reads real rendered geometry via getBoundingClientRect instead of
    offsetLeft/Top. That includes whatever transform is currently applied,
    which matters for menuClose: its own transform is exactly what we're
@@ -1740,9 +1717,7 @@ const menuClose = document.querySelector('.menu-close');  // menu lock-up (red, 
    applies on top of the morph. home's lock-up centers with plain margins
    instead, so it carries no such offset — the X delta below adds
    naturalRect.width / 2 back in to cancel menuClose's self-centering out of
-   the comparison. (Variation 2's original version of this morph didn't need
-   that term: its home lock-up used the same translateX(-50%) idiom, so the
-   two self-centering offsets cancelled each other automatically.) */
+   the comparison. */
 function measureMorph(){
   const homeRect = brand.getBoundingClientRect();
   if(!homeRect.width) return;                      // hidden = unmeasurable
