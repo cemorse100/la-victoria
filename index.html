@@ -213,9 +213,11 @@
     from{ transform:translateX(0); }
     to{ transform:translateX(-50%); }
   }
+  /* Eggs: 3 copies, loop = one copy's width, run through the middle one so
+     the overlapping eggs always have a neighbour on both sides. */
   @keyframes scroll-ltr{
-    from{ transform:translateX(-50%); }
-    to{ transform:translateX(0); }
+    from{ transform:translateX(calc(-200% / 3)); }
+    to{ transform:translateX(calc(-100% / 3)); }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -1295,17 +1297,20 @@ const phoneEl = document.querySelector('.phone');
 /* ---------- Build seamless marquee tracks ----------
    Measure one item to learn the box width, add enough overlapping
    items to cover the viewport (even count, so the 0°/180° + margin
-   alternation stays consistent across the loop seam), then duplicate
-   so translateX(-50%) is perfectly seamless. */
+   alternation stays consistent across the loop seam), then repeat x3 so
+   the loop (one copy's width) is perfectly seamless. */
 function fillRow(track, src, width){
   track.innerHTML = '<img src="' + src + '" alt="">';
   const box = track.firstElementChild.getBoundingClientRect().width;
   const minAdvance = box * 0.37;                 // smallest of the two overlaps
-  let need = Math.ceil((width + box * 4) / minAdvance) + 2;
+  let need = Math.ceil((width + box * 2) / minAdvance) + 2;
   if(need % 2) need++;                            // keep alternation phase across the seam
   let html = '';
   for(let i = 0; i < need; i++) html += '<img src="' + src + '" alt="">';
-  track.innerHTML = html + html;
+  // THREE copies, not two: the eggs overlap their neighbours, so the loop has to
+  // run through the MIDDLE copy (see .track--ltr) or the first egg's left
+  // neighbour is missing at the restart and a gap/partial egg pops at the edge.
+  track.innerHTML = html + html + html;
 }
 
 /* Swans: a pre-rendered seamless pattern tile, repeated edge-to-edge
