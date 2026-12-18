@@ -3,14 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<!-- Safari and Chrome tint BOTH the status bar and the bottom toolbar from
-     theme-color, and will not paint page content under either. Left unset,
-     Safari samples the document background — which here is the dark brown
-     desktop letterbox matte — so these are stated explicitly to get the
-     browser's own neutral chrome instead, following the system light/dark
-     setting. Tuned to iOS Safari's toolbar greys. -->
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+<!-- Safari and Chrome tint the status bar and toolbar from theme-color.
+     Left unset, Safari samples the document background — the dark brown
+     desktop letterbox matte — so it is stated explicitly: the page's own
+     cream (--cream), in light and dark mode alike, so the browser chrome
+     reads as part of the page. -->
+<meta name="theme-color" content="#F7F6F2">
 <title>La Victoria — Bar · Cafetería</title>
 <link rel="icon" type="image/png" href="la-victoria_assets/egg.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1084,11 +1082,20 @@
     height:100%;
     object-fit:cover;
   }
+  /* The egg is bottom-anchored and its ink is 674.36u tall measured from
+     the frame's bottom edge (egg.png's ink runs y 178-1252 of 1400, so
+     9.76u of air under it). On a phone whose visible height is shorter
+     than that, the top of the egg ran off the top of the screen. --egg-u
+     is --u, shrunk only as much as it takes to keep the ink's top at or
+     below the lock-up's top line (2.169% + the safe area); on a tall
+     enough screen it is --u exactly and nothing changes. Left is kept
+     relative to centre so a smaller egg stays centred. */
   .decor--egg{
-    left:calc(-138.32 * var(--u));
-    bottom:calc(-81.82 * var(--u));           /* 852 − 67.56 − 866.259 */
-    width:calc(692.865 * var(--u));
-    height:calc(866.259 * var(--u));
+    --egg-u:min(var(--u), calc((97.831cqh - env(safe-area-inset-top, 0px)) / 674.36));
+    left:calc(50% - 334.82 * var(--egg-u));   /* 196.5 + 138.32 at full size */
+    bottom:calc(-81.82 * var(--egg-u));       /* 852 − 67.56 − 866.259 */
+    width:calc(692.865 * var(--egg-u));
+    height:calc(866.259 * var(--egg-u));
     opacity:0;                                /* 0.3 is its resting value */
     transition:opacity var(--menu-dur) var(--menu-ease);
   }
@@ -1110,7 +1117,15 @@
   @media (max-width:720px){
     .site{ display:none; }
     #overlay{ padding-top:68px; }   /* clears the close button above the card */
-    body{ background:var(--backdrop); overflow:hidden; }
+    /* Cream, not the brown matte: newer iOS Safari ignores theme-color and
+       tints its status bar / toolbar from the page background, so on a
+       real phone this IS the browser chrome colour. */
+    body{ background:var(--cream); overflow:hidden; }
+  }
+  /* The brown letterbox only where it can show: wider than the 600px cap
+     on .phone (a narrowed desktop window). */
+  @media (min-width:601px) and (max-width:720px){
+    body{ background:var(--backdrop); }
   }
 </style>
 </head>
