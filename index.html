@@ -152,6 +152,13 @@
        stay full-bleed to the actual viewport, so the marquee still scrolls
        edge-to-edge instead of being boxed to 1440px too. */
     --u:min(var(--uw), calc(var(--uh) * 0.987), 1px);
+    /* The headline (BAR / CAFETERÍA + "La Victoria") is NOT held at the
+       1px ceiling: it keeps the Figma 2482:3 proportion to the screen
+       HEIGHT (wordmark ink ~31% of the frame's 1024) on windows bigger
+       than 1440 x 1024. Identical to --u at or below that scale. Can't
+       overflow: every other row stays at --u <= --u-head, so the stack's
+       total is still under the 0.987 height ceiling above. */
+    --u-head:min(var(--uw), calc(var(--uh) * 0.987));
     /* Declared here, next to --u, not at :root: a custom property that
        reaches --u through :root's indirection computes to nothing when
        consumed by a grid item sitting in an auto track (confirmed via
@@ -230,6 +237,12 @@
      reference), the address/button row sits notably narrower (1093.42 of
      1440) — they are NOT the same inset, unlike the old shared rule. */
   .headline{
+    /* The whole lock-up (BAR / CAFETERÍA + wordmark) is drawn 20% larger
+       than the Figma frame, never wider than the frame's 1396.16-of-1440
+       share of the viewport. The extra height is paid for by the empty
+       space under the lettering (see .wordmark's height), so the stack is
+       no taller than before and the page still never scrolls. */
+    --u:min(calc(var(--u-head) * 1.2), var(--uw));
     width:100%;
     max-width:calc(1396.16 * var(--u));
     margin-inline:auto;
@@ -266,13 +279,17 @@
 
   .wordmark{
     position:relative;
-    height:.9em;           /* the old line box: line-height .9 */
+    /* Was .9em (the old line box). The ink ends at 0.66em, so the box now
+       stops just under it: 0.69em leaves a hairline of air and the stack
+       gap below does the spacing. Even a 1.25x lock-up would keep the
+       headline's total height within ~1u of what it was at 1x .9em. */
+    height:.69em;
     margin:0;
     font-size:calc(433 * var(--u));
     font-weight:400;
   }
   .wordmark .logo{
-    left:calc(50% - 1.4915em);   /* centred on the old text's advance box */
+    left:calc(50% - 1.55245em);  /* ink centred: half the 3.1049em artwork (was 1.4915em, the old text advance box, ~0.06em right of centre) */
     top:-0.0665em;               /* 0.2952em ink centre - half the SVG's height */
   }
   /* while a photo reveal is running the wordmark drops to 20% and is drawn
