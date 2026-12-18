@@ -9,7 +9,59 @@
      cream (--cream), in light and dark mode alike, so the browser chrome
      reads as part of the page. -->
 <meta name="theme-color" content="#F7F6F2">
-<title>La Victoria — Bar · Cafetería</title>
+<title>La Victoria — Bar · Cafetería en El Born, Barcelona</title>
+<meta name="description" content="Cocina simple y honesta en el corazón de El Born. Desayunos y brunch caseros, café de especialidad, matcha y vermut. Abierto de miércoles a domingo, 9–17h.">
+<link rel="canonical" href="https://cafebarlavictoria.com/">
+<!-- Link previews (WhatsApp, Instagram, iMessage, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="La Victoria">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://cafebarlavictoria.com/">
+<meta property="og:title" content="La Victoria — Bar · Cafetería en El Born, Barcelona">
+<meta property="og:description" content="Cocina simple y honesta en el corazón de El Born. Desayunos y brunch caseros, café de especialidad, matcha y vermut.">
+<!-- Business details for Google (address, hours, links). Not shown on the page. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  "name": "La Victoria",
+  "alternateName": "La Victoria Bar Cafetería",
+  "url": "https://cafebarlavictoria.com/",
+  "slogan": "Cocina simple y honesta",
+  "description": "Bar y cafetería en el corazón de El Born, Barcelona. Cocina simple y honesta: desayunos y brunch, pan y bollería hechos en casa, platos vegetarianos, café de especialidad, matcha y vermut. Terraza. Se habla español e inglés.",
+  "image": "https://cafebarlavictoria.com/la-victoria_assets/hover-web/DSCF9977.jpg",
+  "email": "barcafelavictoria@gmail.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Carrer dels Metges, 12",
+    "addressLocality": "Barcelona",
+    "postalCode": "08003",
+    "addressRegion": "Barcelona",
+    "addressCountry": "ES"
+  },
+  "areaServed": "El Born, Barcelona",
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    "opens": "09:00",
+    "closes": "17:00"
+  }],
+  "servesCuisine": ["Desayunos", "Brunch", "Café de especialidad", "Panadería y bollería caseras", "Opciones vegetarianas"],
+  "amenityFeature": [{
+    "@type": "LocationFeatureSpecification",
+    "name": "Terraza",
+    "value": true
+  }, {
+    "@type": "LocationFeatureSpecification",
+    "name": "Se admiten perros",
+    "value": true
+  }],
+  "knowsLanguage": ["es", "en"],
+  "priceRange": "€",
+  "hasMap": "https://maps.app.goo.gl/kpdXXchTcgh9HaXq9",
+  "sameAs": ["https://www.instagram.com/la.victoria.cafe/"]
+}
+</script>
 <link rel="icon" type="image/png" href="la-victoria_assets/egg.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1267,7 +1319,7 @@
     <div class="art">
 
       <div class="decor decor--egg" aria-hidden="true">
-        <img data-src="la-victoria_assets/variations/egg.png" alt="">
+        <img data-src="la-victoria_assets/variations/egg.webp" alt="">
       </div>
 
       <button class="lockup menu-close" type="button" data-close aria-label="Cerrar menú" data-i18n-aria="closeMenu">
@@ -1363,7 +1415,7 @@ function fillTileRow(track, src, aspect, strip, width){
 
 /* Desktop strips tile to the window; the phone's marquee tiles to its own
    box (.phone caps out at 600px on a wide screen). */
-const SWAN_TILE = ['la-victoria_assets/swan_pattern.png', 1338/404];
+const SWAN_TILE = ['la-victoria_assets/swan_pattern.webp', 1338/404];
 function buildMarquee(swanTrack, eggTrack, strip, width){
   fillTileRow(swanTrack, SWAN_TILE[0], SWAN_TILE[1], strip, width);
   fillRow(eggTrack, 'la-victoria_assets/egg.png', width);
