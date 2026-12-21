@@ -142,7 +142,7 @@
     /* ----- phone menu open/close -----
        One duration and one ease-in-out drive the whole sequence: the
        lock-up morph, the link group rising, and the wash + egg fading up. */
-    --menu-dur:520ms;
+    --menu-dur:885ms;   /* the nav menu AND the contact page wipe (--pc-wipe) */
     --menu-ease:cubic-bezier(.65, 0, .35, 1);
     /* How far below its resting place the link group starts. The topmost
        link sits at 23.6% of the frame, so 80% puts the whole group — moved
@@ -1220,10 +1220,10 @@
      transitions delayed by --pc-wipe), so the page leaves as one piece.
      Step 2 is animated from JS (riseCards), which holds its timings. */
   .phone{
-    --pc-wipe:1250ms;
+    --pc-wipe:var(--menu-dur);
     --pc-wipe-ease:cubic-bezier(.76, 0, .13, 1);
     --pc-parallax:8%;                        /* of the photo's height */
-    --pc-fade-at:2100ms;
+    --pc-fade-at:1620ms;
     --pc-fade:450ms;
     background:#0c0d0c;                      /* seen behind the dimming menu */
   }
@@ -1371,7 +1371,7 @@
     body{ background:var(--cream); overflow:hidden; }
     /* Contact page open: the bottom of its photo, so Safari's bar blends in.
        The top bar gets the photo's top colour through theme-color (JS). */
-    body{ transition:background-color .3s linear .35s; }   /* as the wipe passes */
+    body{ transition:background-color .3s linear .2s; }   /* as the wipe passes */
     body.contact-open{ background:#0a0f0e; }
   }
   /* The brown letterbox only where it can show: wider than the 600px cap
@@ -2012,11 +2012,11 @@ const WIPE_MS = parseFloat(getComputedStyle(phoneEl).getPropertyValue('--pc-wipe
    as plain transform keyframes: those run on the compositor, so they stay
    smooth on a phone. (Driving it with calc() on a custom property did not.) */
 const CARDS = {
-  delay:1000,                 // a touch before the wipe ends: over 98% is uncovered by then
-  duration:1250,
+  delay:700,                  // a touch before the wipe ends: over 98% is uncovered by then
+  duration:1050,
   rise:[.3, .45, .15, 1],     // red's curve, and the stack's
   tilt:[.45, 0, .3, 1],
-  tiltWait:200,               // straight while stacked
+  tiltWait:170,               // straight while stacked
   from:.82,                   // how far below its place red starts, in screen heights
   soft:.04                    // white eases to its stop over this, in screen heights
 };
