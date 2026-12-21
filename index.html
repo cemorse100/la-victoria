@@ -303,18 +303,21 @@
   .strip--eggs .strip__track img:nth-child(even){ margin-right:calc(var(--egg-w) * -0.438955);
                                                   transform:rotate(180deg); }
 
-  .track--rtl{ animation:scroll-rtl 60s linear infinite; }
-  .track--ltr{ animation:scroll-ltr 66s linear infinite; }
+  /* The loop is ONE repeat of the pattern (a swan tile, a pair of eggs), a
+     whole number of pixels long, so the restart lands on an identical
+     picture. --loop and --loop-s come from setLoop() in the script. */
+  .track--rtl{ animation:scroll-rtl var(--loop-s, 60s) linear infinite; }
+  .track--ltr{ animation:scroll-ltr var(--loop-s, 60s) linear infinite; }
 
   @keyframes scroll-rtl{
     from{ transform:translateX(0); }
-    to{ transform:translateX(-50%); }
+    to{ transform:translateX(calc(-1 * var(--loop))); }
   }
-  /* Eggs: 3 copies, loop = one copy's width, run through the middle one so
-     the overlapping eggs always have a neighbour on both sides. */
+  /* Eggs overlap, so one spare pair always sits off the left edge: without it
+     the first egg would be missing its neighbour. */
   @keyframes scroll-ltr{
-    from{ transform:translateX(calc(-200% / 3)); }
-    to{ transform:translateX(calc(-100% / 3)); }
+    from{ transform:translateX(calc(-2 * var(--loop))); }
+    to{ transform:translateX(calc(-1 * var(--loop))); }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -1595,38 +1598,44 @@ const phoneEl = document.querySelector('.phone');
    ===================================================================== */
 
 /* ---------- Build seamless marquee tracks ----------
-   Measure one item to learn the box width, add enough overlapping
-   items to cover the viewport (even count, so the 0°/180° + margin
-   alternation stays consistent across the loop seam), then repeat x3 so
-   the loop (one copy's width) is perfectly seamless. */
-function fillRow(track, src, width){
-  track.innerHTML = '<img src="' + src + '" alt="">';
-  const box = track.firstElementChild.getBoundingClientRect().width;
-  const minAdvance = box * 0.37;                 // smallest of the two overlaps
-  let need = Math.ceil((width + box * 2) / minAdvance) + 2;
-  if(need % 2) need++;                            // keep alternation phase across the seam
-  let html = '';
-  for(let i = 0; i < need; i++) html += '<img src="' + src + '" alt="">';
-  // THREE copies, not two: the eggs overlap their neighbours, so the loop has to
-  // run through the MIDDLE copy (see .track--ltr) or the first egg's left
-  // neighbour is missing at the restart and a gap/partial egg pops at the edge.
-  track.innerHTML = html + html + html;
+   Each strip holds just enough repeats to cover `width` plus the one it
+   scrolls by. Long tracks (these used to be 10,000+ device px on a phone)
+   made the strip flash at the restart, while the browser redrew the end it
+   had discarded; sizes rounded to whole pixels keep both ends identical. (Whole CSS
+   pixels: layout stores 1/64ths, so a 3x phone's thirds would drift.) */
+function setLoop(track, distance, speed){          // px, px per second
+  track.style.setProperty('--loop', distance + 'px');
+  track.style.setProperty('--loop-s', (distance / speed).toFixed(3) + 's');
+}
+/* Rebuilding restarts nothing but does repaint, so skip it when a resize
+   (Safari's bars moving, say) leaves the sizes as they were. */
+function unchanged(track, ...sizes){
+  const key = sizes.join();
+  if(track.dataset.built === key) return true;
+  track.dataset.built = key;
+  return false;
 }
 
-/* Swans: a pre-rendered seamless pattern tile, repeated edge-to-edge
-   to cover `width`, then duplicated for the translateX(-50%) loop. */
+/* Eggs: alternately upright and upside down, interlocked by the two Figma
+   overlaps, so the repeat is a pair. */
+function fillRow(track, src, width, eggW){
+  const box = Math.round(eggW);
+  const odd = Math.round(eggW * (1 - 0.531477)), pair = Math.round(eggW * (2 - 0.531477 - 0.438955));
+  if(unchanged(track, box, pair, width)) return;
+  const img = (advance) => '<img src="' + src + '" alt="" style="width:' + box + 'px;margin-right:' + (advance - box) + 'px">';
+  track.innerHTML = (img(odd) + img(pair - odd)).repeat(Math.ceil(width / pair) + 4);
+  setLoop(track, pair, (Math.ceil((width + eggW * 2) / (eggW * 0.37)) + 2) * pair / 2 / 66);
+}
+
+/* Swans: a pre-rendered seamless pattern tile, repeated edge-to-edge.
+   Width/height are inline so the track is sized before the image loads. */
 function fillTileRow(track, src, aspect, strip, width){
   const stripH = strip.getBoundingClientRect().height;
-  const tileW = stripH * aspect;               // known from the tile's dimensions
-  const need = Math.ceil((width + tileW * 2) / tileW) + 1;
-  // Set explicit width/height inline so the track is correctly sized the moment
-  // it's built — before the large pattern PNG has loaded. With CSS width:auto,
-  // an unloaded image measures 0, so on a cold (uncached) visit the strip had no
-  // width: it neither scrolled nor filled the screen until a reload cached it.
-  const tile = '<img src="' + src + '" alt="" style="width:' + tileW + 'px;height:' + stripH + 'px">';
-  let html = '';
-  for(let i = 0; i < need; i++) html += tile;
-  track.innerHTML = html + html;
+  const tileW = Math.round(stripH * aspect);
+  if(unchanged(track, stripH, tileW, width)) return;
+  track.innerHTML = ('<img src="' + src + '" alt="" style="width:' + tileW + 'px;height:' + stripH + 'px">')
+    .repeat(Math.ceil(width / tileW) + 1);
+  setLoop(track, tileW, (Math.ceil((width + tileW * 2) / tileW) + 1) * tileW / 60);
 }
 
 /* Desktop strips tile to the window; the phone's marquee tiles to its own
@@ -1634,7 +1643,11 @@ function fillTileRow(track, src, aspect, strip, width){
 const SWAN_TILE = ['la-victoria_assets/swan_pattern.webp', 1338/404];
 function buildMarquee(swanTrack, eggTrack, strip, width){
   fillTileRow(swanTrack, SWAN_TILE[0], SWAN_TILE[1], strip, width);
-  fillRow(eggTrack, 'la-victoria_assets/egg.png', width);
+  // --egg-w is a calc(), so read it off a real egg's CSS width
+  const probe = eggTrack.appendChild(new Image());
+  const eggW = parseFloat(getComputedStyle(probe).width);
+  probe.remove();
+  fillRow(eggTrack, 'la-victoria_assets/egg.png', width, eggW);
 }
 
 function buildStrips(){
