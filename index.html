@@ -252,6 +252,9 @@
        e.g. .wordmark's font-size, resolve fine). Same values as before. */
     --swan-strip: calc(125 * var(--u));
     --egg-w: calc(120 * var(--u));
+    /* the egg's ink sits 3px low in its 305px-tall file: lift it by that much
+       (x 1.25 egg-w / 305) or the strip shaves the foot off every egg */
+    --egg-y: calc(50% - 0.0123 * var(--egg-w));
     --egg-ratio: 0.965;
     --egg-h: calc(var(--egg-w) * var(--egg-ratio));
 
@@ -283,7 +286,8 @@
     align-items:center;
   }
   .strip--swans{ grid-row:2; height:var(--swan-strip); }
-  .strip--eggs{ grid-row:6; height:var(--egg-h); opacity:.9; }
+  .strip--eggs{ grid-row:6; height:var(--egg-h); opacity:.9;
+                box-sizing:content-box; padding-block:4px; margin-block:-4px; }   /* the crop sits 4px clear of the eggs; layout unchanged */
 
   .strip__track{ display:flex; width:max-content; will-change:transform; }
   .strip__track img{ display:block; flex:0 0 auto; pointer-events:none; user-select:none; }
@@ -293,8 +297,8 @@
 
   /* eggs (box 138.67): X = 0, 64.97, 142.77, 206.73 -> advance 0.4685 box
      after each 0° egg, 0.5610 box after each 180° egg */
-  .strip--eggs .strip__track img{ width:var(--egg-w); height:var(--egg-h);
-                                  object-fit:cover; object-position:center; }
+  .strip--eggs .strip__track img{ width:var(--egg-w); height:calc(1.25 * var(--egg-w));
+                                  object-fit:cover; object-position:50% var(--egg-y); }
   .strip--eggs .strip__track img:nth-child(odd){  margin-right:calc(var(--egg-w) * -0.531477); }
   .strip--eggs .strip__track img:nth-child(even){ margin-right:calc(var(--egg-w) * -0.438955);
                                                   transform:rotate(180deg); }
@@ -846,6 +850,7 @@
     --uh:calc(100cqh / 874);
     --u:min(var(--uw), calc(var(--uh) * 1.15));
     --egg-w:calc(136.52 * var(--u) / 0.965);
+    --egg-y:calc(50% - 0.0123 * var(--egg-w));   /* as on desktop: keeps the foot in the strip */
 
     position:relative;
     width:100%;
@@ -884,7 +889,8 @@
     transition:opacity var(--menu-dur) var(--menu-ease);
   }
   .p-marquee--swans{ grid-row:2; height:100%; }
-  .p-marquee--eggs{ grid-row:12; height:100%; opacity:.9; }
+  .p-marquee--eggs{ grid-row:12; height:100%; opacity:.9;
+                    box-sizing:content-box; padding-block:4px; margin-block:-4px; }
   body.menu-open .p-marquee{ opacity:0; }
 
   .p-marquee__track{ display:flex; width:max-content; will-change:transform; }
@@ -893,7 +899,7 @@
   .p-marquee--swans .p-marquee__track img{ height:100%; width:auto; }
 
   .p-marquee--eggs .p-marquee__track img{ width:var(--egg-w); height:100%;
-                                          object-fit:cover; object-position:center; }
+                                          object-fit:cover; object-position:50% var(--egg-y); }
   .p-marquee--eggs .p-marquee__track img:nth-child(odd){  margin-right:calc(var(--egg-w) * -0.531477); }
   .p-marquee--eggs .p-marquee__track img:nth-child(even){ margin-right:calc(var(--egg-w) * -0.438955);
                                                           transform:rotate(180deg); }
@@ -1191,6 +1197,157 @@
 
 
   /* =====================================================================
+     CONTACT (phone) — full page uncovered over the menu frame.
+     393 x 852 artboard. Assets are 2x exports (the two cards 4x), so each
+     width below is its pixel width / 2 (cards / 4). Vertical positions are % of the frame height.
+     The title, cards and BACK are placed from Figma M7IQBS7K2E6dfC54ltqbLa,
+     node 2869:3542 (375 x 812), x 1.048 to this artboard.
+     The desktop keeps its own .contact-card.
+     ===================================================================== */
+
+  /* THE SEQUENCE
+     open:  1 wipe  - the menu drifts up and dims while this page (photo +
+                      title only) is uncovered from the bottom edge
+            2 cards - rise from below as one straight stack; white stops in
+                      its place, red carries on, both tilting as they part
+            3 fade  - email, Instagram, BACK
+     close: the wipe in reverse, uncovering HOME (not the menu), with
+            everything on the page held in place.
+     Steps 2 and 3 reset only after the closing wipe has finished (0s
+     transitions delayed by --pc-wipe), so the page leaves as one piece.
+     Step 2 is animated from JS (riseCards), which holds its timings. */
+  .phone{
+    --pc-wipe:1250ms;
+    --pc-wipe-ease:cubic-bezier(.76, 0, .13, 1);
+    --pc-parallax:8%;                        /* of the photo's height */
+    --pc-fade-at:2100ms;
+    --pc-fade:450ms;
+    background:#0c0d0c;                      /* seen behind the dimming menu */
+  }
+  @media (prefers-reduced-motion:reduce){
+    .phone{ --pc-wipe:1ms; --pc-parallax:0%; 
+            --pc-fade-at:0ms; --pc-fade:1ms; }
+  }
+
+  .screen--contact{
+    z-index:20;
+    background:#0c0d0c;                      /* the photo's shadow tone */
+    outline:none;
+    visibility:hidden;
+    clip-path:inset(100% 0 0 0);
+    transition:clip-path var(--pc-wipe) var(--pc-wipe-ease),
+               visibility 0s linear var(--pc-wipe);
+  }
+  .screen--contact.open{
+    visibility:visible;
+    clip-path:inset(0);
+    transition:clip-path var(--pc-wipe) var(--pc-wipe-ease), visibility 0s;
+  }
+
+  /* the menu's half of the wipe */
+  body.menu-open .screen--menu{
+    transition:visibility 0s,
+               transform var(--pc-wipe) var(--pc-wipe-ease),
+               opacity var(--pc-wipe) var(--pc-wipe-ease);
+  }
+  body.contact-open .screen--menu{ transform:translateY(-35%); opacity:.4; }
+  /* ...and home's half of the closing one: it waits, hidden, where the menu
+     drifted to, then brightens and settles back down. */
+  .screen--home{ transition:transform var(--pc-wipe) var(--pc-wipe-ease),
+                            opacity var(--pc-wipe) var(--pc-wipe-ease); }
+  body.contact-open .screen--home{
+    visibility:hidden;
+    transform:translateY(-35%);
+    opacity:.4;
+    transition:none;
+  }
+  /* swaps menu for home in one frame, skipping the menu's own close */
+  body.menu-cut .screen--menu, body.menu-cut .screen--menu::before,
+  body.menu-cut .screen--menu *, body.menu-cut .brand{ transition:none !important; }
+
+  .pc-bg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:42% 50%;                 /* keeps the cup in frame */
+    pointer-events:none;
+    /* Parallax on the way in: starts a little low and rises into place. It
+       shares the wipe's curve, so its top edge stays behind the wipe and
+       never shows a gap. On the way out it holds still with the rest. */
+    translate:0 var(--pc-parallax);
+    transition:translate 0s linear var(--pc-wipe);
+  }
+  .open .pc-bg{
+    translate:0 0;
+    transition:translate var(--pc-wipe) var(--pc-wipe-ease);
+  }
+  .pc-art{
+    --u:min(calc(100cqw / 393), calc(100cqh / 852));
+    position:relative;
+    width:calc(393 * var(--u));
+    height:100%;
+    margin-inline:auto;
+  }
+  .pc-art img{ display:block; width:100%; height:auto; user-select:none; }
+  .pc-art > *{ position:absolute; }
+
+  .pc-back{
+    left:calc(140.5 * var(--u));
+    /* Figma's resting spot, lifted only if the home indicator would touch it */
+    bottom:max(calc(23.8 * var(--u)), calc(env(safe-area-inset-bottom, 0px) + 10 * var(--u)));
+    z-index:4;
+    display:flex;
+    align-items:center;
+    gap:calc(5.7 * var(--u));
+    background:none;
+    border:0;
+    padding:0;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pc-back img{ flex:none; }
+  .pc-back__arrow{ width:calc(25.6 * var(--u)) !important; }
+  .pc-back__label{ width:calc(50.7 * var(--u)) !important; }
+
+  .pc-title    { left:calc(15.1 * var(--u)); top:calc(1.594% + env(safe-area-inset-top, 0px)); width:calc(378.3 * var(--u));   z-index:1; }
+  .pc-address  { left:calc(25.6 * var(--u)); top:50.2%;  width:calc(341.6 * var(--u)); z-index:2; }
+  .pc-front    { left:calc(25 * var(--u));   top:23.77%; width:calc(353.7 * var(--u)); z-index:3; }
+  .pc-email    { left:calc(19.75 * var(--u)); top:82.5%; width:calc(353.5 * var(--u)); }
+  .pc-instagram{ left:calc(94.75 * var(--u)); top:87.5%; width:calc(203.5 * var(--u)); }
+
+  /* Cards. The tilt is part of the artwork (red -10.13deg, white 5.98deg), so
+     "straight" is the opposite rotation and the resting state is none. */
+  /* The rise itself is riseCards() in the script; these are the resting cards. */
+  .pc-front, .pc-address{ transform-origin:50% 48.4%; }
+  .open .pc-front, .open .pc-address{ will-change:transform; }
+
+  .pc-email, .pc-instagram, .pc-back{
+    opacity:0;
+    visibility:hidden;                       /* not tappable until it shows */
+    transition:opacity 0s linear var(--pc-wipe), visibility 0s linear var(--pc-wipe);
+  }
+  .open .pc-email, .open .pc-instagram, .open .pc-back{
+    opacity:1;
+    visibility:visible;
+    transition:opacity var(--pc-fade) ease-out var(--pc-fade-at),
+               visibility 0s linear var(--pc-fade-at);
+  }
+
+  /* ~43px-tall tap areas (393-wide phone) without moving the artwork */
+  .pc-back::after,
+  .pc-email::after,
+  .pc-instagram::after{ content:''; position:absolute; inset:calc(-13 * var(--u)) calc(-10 * var(--u)); }
+
+  .pc-email:active img, .pc-instagram:active img, .pc-back:active img{ opacity:.6; }
+  .pc-art a:focus-visible, .pc-back:focus-visible{
+    outline:2px solid var(--cream);
+    outline-offset:6px;
+  }
+
+
+  /* =====================================================================
      WHICH LAYOUT IS LIVE
      Last in the sheet on purpose: `.site{display:flex}` above has the same
      specificity as `.site{display:none}`, so the switch only wins if it
@@ -1209,6 +1366,10 @@
        tints its status bar / toolbar from the page background, so on a
        real phone this IS the browser chrome colour. */
     body{ background:var(--cream); overflow:hidden; }
+    /* Contact page open: the bottom of its photo, so Safari's bar blends in.
+       The top bar gets the photo's top colour through theme-color (JS). */
+    body{ transition:background-color .3s linear .35s; }   /* as the wipe passes */
+    body.contact-open{ background:#0a0f0e; }
   }
   /* The brown letterbox only where it can show: wider than the 600px cap
      on .phone (a narrowed desktop window). */
@@ -1381,6 +1542,25 @@
     </div>
   </nav>
 
+  <!-- =========================== CONTACT ===========================
+       Images wait in data-contact-src until the menu opens, so the home
+       screen never pays for them. -->
+  <section class="screen screen--contact" id="phoneContactPage" tabindex="-1" role="dialog" aria-modal="true"
+           aria-label="Contacto" data-i18n-aria="contactLabel" aria-hidden="true">
+    <img class="pc-bg" data-contact-src="la-victoria_assets/contact/background.jpg" alt="">
+    <div class="pc-art">
+      <h2 class="pc-title"><img data-contact-src="la-victoria_assets/contact/title.png" width="722" height="228" alt="Get in Touch"></h2>
+      <div class="pc-front"><img data-contact-src="la-victoria_assets/contact/card-front-4x.webp" width="1350" height="1028" alt="La Victoria" draggable="false"></div>
+      <a class="pc-address" href="https://maps.app.goo.gl/kpdXXchTcgh9HaXq9" target="_blank" rel="noopener"><img data-contact-src="la-victoria_assets/contact/card-back-4x.webp" width="1304" height="950" alt="C/ dels Metges, 12 (El Born, Barcelona)" draggable="false"></a>
+      <a class="pc-email" href="mailto:barcafelavictoria@gmail.com"><img data-contact-src="la-victoria_assets/contact/email.png" width="707" height="34" alt="barcafelavictoria@gmail.com"></a>
+      <a class="pc-instagram" href="https://www.instagram.com/la.victoria.cafe/" target="_blank" rel="noopener"><img data-contact-src="la-victoria_assets/contact/instagram.png" width="407" height="34" alt="Instagram: @la.victoria.cafe"></a>
+      <button class="pc-back" type="button" aria-label="Cerrar contacto" data-i18n-aria="closeContact">
+        <img class="pc-back__arrow" data-contact-src="la-victoria_assets/contact/arrow.png" width="49" height="28" alt="">
+        <img class="pc-back__label" data-contact-src="la-victoria_assets/contact/back.png" width="97" height="25" alt="">
+      </button>
+    </div>
+  </section>
+
 </div><!-- /.phone -->
 
 <script>
@@ -1534,6 +1714,7 @@ function onBreakpoint(){
     // a card left open on the desktop layout must not lock scrolling
     closeMenu(); closeContact();
   } else {
+    closePhoneContact();
     document.body.classList.remove('menu-open');
     layoutSite();
   }
@@ -1794,8 +1975,121 @@ function closeContact(){
 
 contactLink.addEventListener('click', openContact);
 
-/* Phone menu: CONTACT and THE MENU open the same cards as on desktop. */
-document.getElementById('phoneContact').addEventListener('click', (e) => { e.preventDefault(); openContact(); });
+/* Phone menu: THE MENU opens the same card as on desktop; CONTACT slides up
+   its own full page (sequence and timings: .screen--contact in the CSS). */
+const phoneContactPage = document.getElementById('phoneContactPage');
+const phoneContactLink = document.getElementById('phoneContact');
+const phoneContactBack = phoneContactPage.querySelector('.pc-back');
+function loadPhoneContact(){
+  phoneContactPage.querySelectorAll('img[data-contact-src]').forEach(img => {
+    img.src = img.dataset.contactSrc;
+    img.decode().catch(() => {});            // ready to paint before it moves
+    delete img.dataset.contactSrc;
+  });
+}
+/* Safari's bars can't be hidden from script, so they take the photo's colours
+   while the page is up. */
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+const THEME_HOME = themeMeta.content, THEME_CONTACT = '#44433b';
+const WIPE_MS = parseFloat(getComputedStyle(phoneEl).getPropertyValue('--pc-wipe')) *
+                (/\ds$/.test(getComputedStyle(phoneEl).getPropertyValue('--pc-wipe').trim()) ? 1000 : 1);
+/* The cards rise as one straight stack, red exactly over white. White settles
+   into its place, red carries on up without pausing, and both tilt as they
+   part. The whole path is worked out here, once per opening, and handed over
+   as plain transform keyframes: those run on the compositor, so they stay
+   smooth on a phone. (Driving it with calc() on a custom property did not.) */
+const CARDS = {
+  delay:1000,                 // a touch before the wipe ends: over 98% is uncovered by then
+  duration:1250,
+  rise:[.3, .45, .15, 1],     // red's curve, and the stack's
+  tilt:[.45, 0, .3, 1],
+  tiltWait:200,               // straight while stacked
+  from:.82,                   // how far below its place red starts, in screen heights
+  soft:.04                    // white eases to its stop over this, in screen heights
+};
+function bezier([x1, y1, x2, y2]){
+  const at = (a, b, t) => 3*a*t*(1-t)**2 + 3*b*t*t*(1-t) + t**3;
+  return x => {
+    if(x <= 0) return 0;
+    if(x >= 1) return 1;
+    let lo = 0, hi = 1;
+    for(let i = 0; i < 30; i++){ const m = (lo+hi)/2; at(x1, x2, m) < x ? lo = m : hi = m; }
+    return at(y1, y2, (lo+hi)/2);
+  };
+}
+let cardAnims = [];
+function riseCards(){
+  cardAnims.forEach(a => a.cancel());
+  cardAnims = [];
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const red = phoneContactPage.querySelector('.pc-front'), white = phoneContactPage.querySelector('.pc-address');
+  const H = phoneEl.clientHeight, u = Math.min(phoneEl.clientWidth / 393, H / 852);
+  const gap = .2643 * H - 10 * u;             // between the two resting centres
+  const soft = CARDS.soft * H;
+  const rise = bezier(CARDS.rise), tilt = bezier(CARDS.tilt), N = 60;
+  const redKeys = [], whiteKeys = [];
+  for(let i = 0; i <= N; i++){
+    const left = 1 - rise(i / N), y = CARDS.from * H * left;      // red's distance from home
+    const straight = 1 - tilt((i / N * CARDS.duration - CARDS.tiltWait) / (CARDS.duration - CARDS.tiltWait));
+    const x = y - gap;                                            // ...from the parting point
+    const wy = (x + Math.hypot(x, soft) + gap - Math.hypot(gap, soft)) / 2;   // a soft max(0, x)
+    // the tilt is in the artwork, so "straight" is the opposite rotation
+    redKeys.push({ transform:`translate(${-5.7 * u * Math.min(1, 2 * left)}px, ${y}px) rotate(${10.13 * straight}deg)` });
+    whiteKeys.push({ transform:`translate(0px, ${wy}px) rotate(${-5.98 * straight}deg)` });
+  }
+  const timing = { delay:CARDS.delay, duration:CARDS.duration, fill:'backwards' };
+  cardAnims = [red.animate(redKeys, timing), white.animate(whiteKeys, timing)];
+}
+let themeTimer, morphTimer, contactOpenedAt = 0;
+function setTheme(color){                    // changes as the wipe passes mid-screen
+  clearTimeout(themeTimer);
+  themeTimer = setTimeout(() => { themeMeta.content = color; }, WIPE_MS / 2);
+}
+function openPhoneContact(){
+  loadPhoneContact();
+  contactOpenedAt = performance.now();
+  clearTimeout(morphTimer);
+  setTheme(THEME_CONTACT);
+  document.body.classList.add('contact-open');
+  phoneContactPage.classList.add('open');
+  riseCards();
+  phoneContactPage.setAttribute('aria-hidden','false');
+  document.querySelectorAll('.screen--home, .screen--menu').forEach(el => { el.inert = true; });
+  phoneContactPage.focus({ preventScroll:true });   // BACK isn't visible yet
+}
+function closePhoneContact(){
+  if(!phoneContactPage.classList.contains('open')) return;
+  document.querySelectorAll('.screen--home, .screen--menu').forEach(el => { el.inert = false; });
+  document.body.classList.add('menu-cut');
+  closePhoneMenu();
+  phoneContactPage.classList.remove('open');
+  setTheme(THEME_HOME);
+  cardAnims.forEach(a => { if(a.playState === 'running') a.pause(); });   // leave as one piece
+  morphTimer = setTimeout(() => {
+    cardAnims.forEach(a => a.cancel());
+    cardAnims = [];
+    measureMorph();                    // skipped while the menu was shifted
+  }, WIPE_MS + 50);
+  document.body.classList.remove('contact-open');
+  void phoneMenu.offsetWidth;                            // commit the swap, then
+  document.body.classList.remove('menu-cut');            // give the menu its motion back
+  phoneOpen.focus({ preventScroll:true });
+  phoneContactPage.setAttribute('aria-hidden','true');
+}
+phoneContactLink.addEventListener('click', (e) => { e.preventDefault(); openPhoneContact(); });
+/* BACK, or a tap anywhere that isn't a link, returns to the home screen. Taps during
+   the opening wipe are ignored, so a double tap on CONTACTO doesn't undo it. */
+phoneContactPage.addEventListener('click', (e) => {
+  if(e.target.closest('.pc-back')){ closePhoneContact(); return; }
+  if(!e.target.closest('a') && performance.now() - contactOpenedAt > WIPE_MS) closePhoneContact();
+});
+/* Capture phase: Escape closes this page only, not the menu under it. */
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && phoneContactPage.classList.contains('open')){
+    e.stopImmediatePropagation();
+    closePhoneContact();
+  }
+}, true);
 document.querySelector('.m-carta').addEventListener('click', (e) => { e.preventDefault(); openMenu('comer'); });
 contactClose.addEventListener('click', closeContact);
 contactOverlay.addEventListener('click', (e) => {
@@ -1844,6 +2138,7 @@ const menuClose = document.querySelector('.menu-close');  // menu lock-up (red, 
    naturalRect.width / 2 back in to cancel menuClose's self-centering out of
    the comparison. */
 function measureMorph(){
+  if(document.body.classList.contains('contact-open')) return;   // menu is shifted up
   const homeRect = brand.getBoundingClientRect();
   if(!homeRect.width) return;                      // hidden = unmeasurable
   const homeScriptTop = brand.querySelector('.lockup__script').getBoundingClientRect().top;
@@ -1885,7 +2180,11 @@ function layoutPhone(){
 }
 
 function openPhoneMenu(){
+  // MENU tapped while the contact page is still leaving: settle it first
+  [phoneContactPage, document.querySelector('.screen--home')].forEach(el =>
+    el.getAnimations().forEach(a => a.finish()));
   measureMorph();                    // --u may have changed since the last open
+  loadPhoneContact();                // ready before CONTACT is tapped
   document.body.classList.add('menu-open');
   phoneMenu.setAttribute('aria-hidden', 'false');
   phoneOpen.setAttribute('aria-expanded', 'true');
@@ -1918,6 +2217,7 @@ layoutPhone();
 const hash = location.hash.slice(1);
 if(NARROW.matches){
   if(hash === 'menu') openPhoneMenu();
+  if(hash === 'contacto'){ openPhoneMenu(); openPhoneContact(); }
 } else if(MENUS[hash]){
   openMenu(hash);
 } else if(hash === 'contacto'){
